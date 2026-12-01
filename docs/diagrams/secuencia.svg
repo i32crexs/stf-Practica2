@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" viewBox="0 0 1100 760" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3c418f"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#00a99d"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d64545"/></marker>
+  </defs>
+  <rect width="1100" height="760" fill="#fff"/>
+
+  <!-- cabeceras -->
+  <rect x="150" y="14" width="200" height="40" rx="8" fill="#3c418f"/>
+  <text x="250" y="40" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">ESP32</text>
+  <rect x="750" y="14" width="200" height="40" rx="8" fill="#00a99d"/>
+  <text x="850" y="40" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">Receptor (PC)</text>
+  <line x1="250" y1="54" x2="250" y2="740" stroke="#9aa0cf" stroke-width="2" stroke-dasharray="6 5"/>
+  <line x1="850" y1="54" x2="850" y2="740" stroke="#7fd3cb" stroke-width="2" stroke-dasharray="6 5"/>
+
+  <!-- fase 1: handshake -->
+  <rect x="20" y="70" width="1060" height="96" fill="#eef0fa" opacity="0.55"/>
+  <text x="30" y="88" font-size="12.5" font-weight="700" fill="#3c418f">1 · Conexión y handshake</text>
+  <line x1="250" y1="110" x2="846" y2="110" stroke="#3c418f" stroke-width="2" marker-end="url(#a)"/>
+  <text x="550" y="102" text-anchor="middle" font-size="13" fill="#3c418f">HELLO,esp32-stf,boot,uptime,next_seq,pendientes</text>
+  <line x1="850" y1="148" x2="254" y2="148" stroke="#00a99d" stroke-width="2" marker-end="url(#g)"/>
+  <text x="550" y="140" text-anchor="middle" font-size="13" fill="#007a71">READY,última_seq_almacenada</text>
+
+  <!-- fase 2: online -->
+  <rect x="20" y="176" width="1060" height="124" fill="#e6f7f5" opacity="0.6"/>
+  <text x="30" y="194" font-size="12.5" font-weight="700" fill="#007a71">2 · ONLINE: envío directo con ventana deslizante</text>
+  <line x1="250" y1="222" x2="846" y2="222" stroke="#3c418f" stroke-width="2" marker-end="url(#a)"/>
+  <text x="550" y="214" text-anchor="middle" font-size="13" fill="#3c418f">LOG,41,…,TEMP,…*CRC</text>
+  <line x1="250" y1="244" x2="846" y2="244" stroke="#3c418f" stroke-width="2" marker-end="url(#a)"/>
+  <text x="550" y="238" text-anchor="middle" font-size="13" fill="#3c418f">LOG,42,…*CRC</text>
+  <line x1="850" y1="264" x2="254" y2="264" stroke="#00a99d" stroke-width="2" marker-end="url(#g)"/>
+  <text x="550" y="258" text-anchor="middle" font-size="13" fill="#007a71">ACK,41</text>
+  <line x1="850" y1="284" x2="254" y2="284" stroke="#00a99d" stroke-width="2" marker-end="url(#g)"/>
+  <text x="550" y="278" text-anchor="middle" font-size="13" fill="#007a71">ACK,42</text>
+
+  <!-- fallo -->
+  <rect x="20" y="310" width="1060" height="196" fill="#fff4d6" opacity="0.75"/>
+  <text x="30" y="328" font-size="12.5" font-weight="700" fill="#8a6500">3 · Caída del enlace → OFFLINE: los cambios se guardan en la flash</text>
+  <line x1="250" y1="352" x2="560" y2="352" stroke="#3c418f" stroke-width="2" marker-end="url(#a)"/>
+  <text x="400" y="344" text-anchor="middle" font-size="13" fill="#3c418f">LOG,43,…</text>
+  <g stroke="#d64545" stroke-width="4"><line x1="566" y1="340" x2="590" y2="364"/><line x1="590" y1="340" x2="566" y2="364"/></g>
+  <text x="640" y="357" font-size="13" font-weight="700" fill="#b0302f">sin ACK (router caído, corte, silencio)</text>
+  <text x="262" y="392" font-size="12.5" fill="#b0302f">ACK &gt; 3 s o error de envío ⇒ enlace caído; LOG,43 se vuelca a flash</text>
+  <g fill="#fdf1f8" stroke="#b5338a" stroke-width="1.6">
+    <rect x="262" y="406" width="92" height="30" rx="5"/><rect x="360" y="406" width="92" height="30" rx="5"/>
+    <rect x="458" y="406" width="92" height="30" rx="5"/><rect x="556" y="406" width="92" height="30" rx="5"/>
+  </g>
+  <g font-size="12.5" fill="#8f2468" text-anchor="middle" font-weight="700">
+    <text x="308" y="426">#43 TEMP</text><text x="406" y="426">#44 ESTADO</text><text x="504" y="426">#45 TEMP</text><text x="602" y="426">#46 TEMP …</text>
+  </g>
+  <text x="262" y="462" font-size="12.5" fill="#555">cada registro: 32 B + CRC, verificado tras escribir · el sensor sigue generando eventos</text>
+  <text x="262" y="482" font-size="12.5" fill="#555">reintentos de conexión con espera 1 s → 2 s → 4 s → 8 s</text>
+
+  <!-- fase 4: reconexion -->
+  <rect x="20" y="516" width="1060" height="216" fill="#dff1fb" opacity="0.6"/>
+  <text x="30" y="534" font-size="12.5" font-weight="700" fill="#176a9c">4 · Enlace recuperado → SYNC: se "expulsa" el log en orden, después ONLINE</text>
+  <line x1="250" y1="556" x2="846" y2="556" stroke="#3c418f" stroke-width="2" marker-end="url(#a)"/>
+  <text x="550" y="548" text-anchor="middle" font-size="13" fill="#3c418f">HELLO,… (pendientes: 4)</text>
+  <line x1="850" y1="576" x2="254" y2="576" stroke="#00a99d" stroke-width="2" marker-end="url(#g)"/>
+  <text x="550" y="570" text-anchor="middle" font-size="13" fill="#007a71">READY,42</text>
+  <line x1="250" y1="604" x2="846" y2="604" stroke="#b5338a" stroke-width="2" marker-end="url(#a)"/>
+  <text x="550" y="596" text-anchor="middle" font-size="13" fill="#8f2468">LOG,43 · LOG,44 · LOG,45 · LOG,46 (desde flash, en orden)</text>
+  <line x1="850" y1="626" x2="254" y2="626" stroke="#00a99d" stroke-width="2" marker-end="url(#g)"/>
+  <text x="550" y="620" text-anchor="middle" font-size="13" fill="#007a71">ACK,43 · ACK,44 · ACK,45 · ACK,46</text>
+  <text x="262" y="652" font-size="12.5" fill="#555">flash vacía y todo confirmado ⇒ ONLINE; los eventos nuevos se guardaron en flash durante la sincronización</text>
+  <line x1="250" y1="680" x2="846" y2="680" stroke="#3c418f" stroke-width="2" marker-end="url(#a)"/>
+  <text x="550" y="672" text-anchor="middle" font-size="13" fill="#3c418f">LOG,50 (de nuevo en directo)</text>
+  <line x1="250" y1="712" x2="846" y2="712" stroke="#9aa0cf" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="550" y="704" text-anchor="middle" font-size="12.5" fill="#666">PING cada 5 s sin tráfico ↔ PONG (detecta silencio sin datos)</text>
+</svg>

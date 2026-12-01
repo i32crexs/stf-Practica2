@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="570" viewBox="0 0 1180 570" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3c418f"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d64545"/></marker>
+  </defs>
+  <rect width="1180" height="570" fill="#fff"/>
+
+  <!-- estados -->
+  <g font-weight="700" text-anchor="middle">
+    <rect x="30"  y="190" width="130" height="70" rx="14" fill="#eef0fa" stroke="#7c80b8" stroke-width="2.5"/>
+    <text x="95" y="231" font-size="20" fill="#3c418f">INIT</text>
+
+    <rect x="290" y="190" width="150" height="70" rx="14" fill="#fff4d6" stroke="#e0a100" stroke-width="2.5"/>
+    <text x="365" y="222" font-size="20" fill="#8a6500">OFFLINE</text>
+    <text x="365" y="243" font-size="12" font-weight="400" fill="#555">eventos → flash</text>
+
+    <rect x="580" y="190" width="150" height="70" rx="14" fill="#dff1fb" stroke="#2a8fcf" stroke-width="2.5"/>
+    <text x="655" y="222" font-size="20" fill="#176a9c">SYNC</text>
+    <text x="655" y="243" font-size="12" font-weight="400" fill="#555">vuelca la flash</text>
+
+    <rect x="870" y="190" width="150" height="70" rx="14" fill="#dff6f2" stroke="#00a99d" stroke-width="2.5"/>
+    <text x="945" y="222" font-size="20" fill="#007a71">ONLINE</text>
+    <text x="945" y="243" font-size="12" font-weight="400" fill="#555">eventos → TCP directo</text>
+
+    <rect x="580" y="400" width="150" height="70" rx="14" fill="#fde8e8" stroke="#d64545" stroke-width="2.5"/>
+    <text x="655" y="432" font-size="20" fill="#9b2323">ERROR</text>
+    <text x="655" y="453" font-size="12" font-weight="400" fill="#555">detiene tareas, reinicia</text>
+  </g>
+
+  <!-- INIT -> OFFLINE -->
+  <line x1="160" y1="225" x2="288" y2="225" stroke="#3c418f" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="224" y="208" text-anchor="middle" font-size="12.5" fill="#3c418f">log en flash</text>
+  <text x="224" y="244" text-anchor="middle" font-size="12.5" fill="#3c418f">abierto (COMMS)</text>
+
+  <!-- OFFLINE -> SYNC -->
+  <line x1="440" y1="225" x2="578" y2="225" stroke="#3c418f" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="509" y="196" text-anchor="middle" font-size="12.5" fill="#3c418f">Wi-Fi + TCP</text>
+  <text x="509" y="212" text-anchor="middle" font-size="12.5" fill="#3c418f">HELLO / READY ok</text>
+
+  <!-- SYNC -> ONLINE -->
+  <line x1="730" y1="225" x2="868" y2="225" stroke="#3c418f" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="799" y="196" text-anchor="middle" font-size="12.5" fill="#3c418f">flash vaciada</text>
+  <text x="799" y="212" text-anchor="middle" font-size="12.5" fill="#3c418f">y todo confirmado</text>
+
+  <!-- ONLINE -> OFFLINE (arco superior) -->
+  <path d="M945 190 C945 70, 365 70, 365 188" fill="none" stroke="#d64545" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="655" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#b0302f">enlace perdido</text>
+  <text x="655" y="40" text-anchor="middle" font-size="12" fill="#b0302f">error de envío/recepción · ACK sin llegar en 3 s</text>
+  <text x="655" y="56" text-anchor="middle" font-size="12" fill="#b0302f">silencio de 9 s (PING/PONG) · Wi-Fi caído</text>
+  <text x="655" y="72" text-anchor="middle" font-size="12" fill="#555">la ventana sin confirmar se vuelca a la flash</text>
+
+  <!-- SYNC -> OFFLINE (arco inferior) -->
+  <path d="M655 260 C655 330, 365 330, 365 262" fill="none" stroke="#d64545" stroke-width="2.2" marker-end="url(#r)"/>
+  <text x="510" y="334" text-anchor="middle" font-size="12.5" fill="#b0302f">enlace perdido durante la sincronización</text>
+  <text x="510" y="350" text-anchor="middle" font-size="12" fill="#555">lo no confirmado sigue en flash</text>
+
+  <!-- cualquier -> ERROR -->
+  <path d="M365 262 C365 430, 450 435, 578 435" fill="none" stroke="#d64545" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#r)"/>
+  <path d="M945 262 C945 430, 860 435, 732 435" fill="none" stroke="#d64545" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#r)"/>
+  <text x="790" y="496" text-anchor="start" font-size="12.5" fill="#b0302f">3 fallos de escritura seguidos en flash, o</text>
+  <text x="790" y="514" text-anchor="start" font-size="12.5" fill="#b0302f">discrepancia crítica entre los 3 sensores (cualquier estado)</text>
+
+  <!-- ERROR -> INIT -->
+  <path d="M630 470 C560 535, 95 535, 95 262" fill="none" stroke="#7c80b8" stroke-width="2" stroke-dasharray="3 5" marker-end="url(#a)"/>
+  <text x="300" y="552" text-anchor="middle" font-size="12.5" fill="#555">esp_restart() a los 10 s → vuelve a INIT</text>
+</svg>

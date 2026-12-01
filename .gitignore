@@ -2,3 +2,11 @@
 .vscode
 test
 lib
+include/secrets.h
+
+*.exe
+*.o
+host/*.bin
+host/*.meta
+tools/logs/
+__pycache__/

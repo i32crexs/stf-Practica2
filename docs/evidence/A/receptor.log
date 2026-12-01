@@ -1,0 +1,66 @@
+[10:27:26] Receptor listo. TCP :5000  |  Dashboard http://localhost:8080  |  IP de este equipo: 10.46.92.61
+[10:27:26] Pon SERVER_IP "10.46.92.61" en include/secrets.h del ESP32. Ctrl+C para salir.
+[10:27:26] + esp32-sim CONECTADO desde 127.0.0.1:61718  (arranque #1, uptime 0.7s, pendientes en su flash: 2)  ->  READY last_seq=0
+[10:27:26] LOG #1     BOOT   arranque #1 (motivo reset 1)   directo
+[10:27:26] LOG #2     TEMP   28.56 C        directo
+[10:27:26] LOG #3     ESTADO OFFLINE -> SYNC   directo
+[10:27:26] LOG #4     ESTADO SYNC -> ONLINE   directo
+[10:27:27] LOG #5     TEMP   29.19 C        directo
+[10:27:28] LOG #6     TEMP   29.73 C        directo
+[10:27:29] LOG #7     TEMP   26.66 C        directo
+[10:27:37] LOG #8     TEMP   27.20 C        directo
+[10:27:39] LOG #9     TEMP   27.78 C        directo
+[10:27:40] LOG #10    TEMP   28.52 C        directo
+[10:27:42] LOG #11    TEMP   29.18 C        directo
+[10:27:47] [FALLO INYECTADO] corte de enlace durante 25 s
+[10:27:48] [FALLO INYECTADO] corte de enlace: se cierra la conexion de esp32-sim
+[10:27:48] - esp32-sim DESCONECTADO (127.0.0.1:61718)
+[10:27:49] [FALLO INYECTADO] corte de enlace: se cierra la conexion de 127.0.0.1:55868
+[10:27:50] [FALLO INYECTADO] corte de enlace: se cierra la conexion de 127.0.0.1:55873
+[10:27:52] [FALLO INYECTADO] corte de enlace: se cierra la conexion de 127.0.0.1:55883
+[10:27:56] [FALLO INYECTADO] corte de enlace: se cierra la conexion de 127.0.0.1:55901
+[10:28:04] [FALLO INYECTADO] corte de enlace: se cierra la conexion de 127.0.0.1:55937
+[10:28:12] [FALLO INYECTADO] corte de enlace: se cierra la conexion de 127.0.0.1:53656
+[10:28:20] + esp32-sim CONECTADO desde 127.0.0.1:54261  (arranque #1, uptime 54.7s, pendientes en su flash: 16)  ->  READY last_seq=11
+[10:28:20] LOG #12    ESTADO ONLINE -> OFFLINE   RECUPERADO de la flash (retraso 32.6 s)
+[10:28:20] LOG #13    TEMP   28.68 C        RECUPERADO de la flash (retraso 32.1 s)
+[10:28:20] LOG #14    TEMP   28.17 C        RECUPERADO de la flash (retraso 30.2 s)
+[10:28:20] LOG #15    TEMP   28.75 C        RECUPERADO de la flash (retraso 24.7 s)
+[10:28:20] LOG #16    TEMP   28.20 C        RECUPERADO de la flash (retraso 20.6 s)
+[10:28:20] LOG #17    TEMP   27.43 C        RECUPERADO de la flash (retraso 19.2 s)
+[10:28:20] LOG #18    TEMP   26.85 C        RECUPERADO de la flash (retraso 18.2 s)
+[10:28:20] LOG #19    TEMP   26.28 C        RECUPERADO de la flash (retraso 17.2 s)
+[10:28:20] LOG #20    TEMP   25.59 C        RECUPERADO de la flash (retraso 15.7 s)
+[10:28:20] LOG #21    TEMP   25.04 C        RECUPERADO de la flash (retraso 8.2 s)
+[10:28:20] LOG #22    TEMP   24.54 C        RECUPERADO de la flash (retraso 6.7 s)
+[10:28:20] LOG #23    TEMP   24.04 C        RECUPERADO de la flash (retraso 5.7 s)
+[10:28:20] LOG #24    TEMP   23.46 C        RECUPERADO de la flash (retraso 4.7 s)
+[10:28:20] LOG #25    TEMP   22.87 C        RECUPERADO de la flash (retraso 3.7 s)
+[10:28:20] LOG #26    TEMP   22.31 C        directo
+[10:28:20] LOG #27    TEMP   21.69 C        directo
+[10:28:20] LOG #28    ESTADO OFFLINE -> SYNC   directo
+[10:28:20] LOG #29    ESTADO SYNC -> ONLINE   directo
+[10:28:30] LOG #30    TEMP   21.17 C        directo
+[10:28:32] LOG #31    TEMP   20.64 C        directo
+[10:28:33] [FALLO INYECTADO] receptor mudo (no contesta) durante 12 s
+[10:28:41] - esp32-sim DESCONECTADO (127.0.0.1:54261)
+[10:28:49] + esp32-sim CONECTADO desde 127.0.0.1:58887  (arranque #1, uptime 83.4s, pendientes en su flash: 4)  ->  READY last_seq=31
+[10:28:49] LOG #32    TEMP   21.33 C        RECUPERADO de la flash (retraso 11.3 s)
+[10:28:49] LOG #33    TEMP   22.03 C        RECUPERADO de la flash (retraso 9.7 s)
+[10:28:49] LOG #34    TEMP   22.58 C        RECUPERADO de la flash (retraso 8.3 s)
+[10:28:49] LOG #35    ESTADO ONLINE -> OFFLINE   RECUPERADO de la flash (retraso 8.3 s)
+[10:28:49] LOG #36    ESTADO OFFLINE -> SYNC   directo
+[10:28:49] LOG #37    ESTADO SYNC -> ONLINE   directo
+[10:28:50] LOG #38    TEMP   23.19 C        directo
+[10:28:51] LOG #39    TEMP   23.96 C        directo
+[10:28:52] LOG #40    TEMP   24.57 C        directo
+[10:28:53] LOG #41    TEMP   25.20 C        directo
+[10:28:54] LOG #42    TEMP   25.77 C        directo
+[10:28:56] LOG #43    TEMP   26.41 C        directo
+[10:29:03] LOG #44    TEMP   30.15 C        directo
+[10:29:05] LOG #45    TEMP   30.74 C        directo
+[10:29:06] LOG #46    TEMP   27.70 C        directo
+[10:29:07] LOG #47    TEMP   28.21 C        directo
+[10:29:08] LOG #48    TEMP   28.71 C        directo
+[10:29:09] LOG #49    TEMP   29.30 C        directo
+[10:29:10] - esp32-sim DESCONECTADO (127.0.0.1:58887)

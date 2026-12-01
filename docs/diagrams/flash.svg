@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="640" viewBox="0 0 1180 640" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3c418f"/></marker>
+  </defs>
+  <rect width="1180" height="640" fill="#fff"/>
+
+  <!-- tabla de particiones -->
+  <text x="30" y="34" font-size="16" font-weight="700" fill="#3c418f">1 · Tabla de particiones (flash de 4 MB)</text>
+  <g stroke="#3c418f" stroke-width="1.5">
+    <rect x="30"  y="48" width="70"  height="50" fill="#fff8e6"/>
+    <rect x="100" y="48" width="40"  height="50" fill="#eee"/>
+    <rect x="140" y="48" width="470" height="50" fill="#eef0fa"/>
+    <rect x="610" y="48" width="140" height="50" fill="#fdf1f8" stroke="#b5338a" stroke-width="3"/>
+    <rect x="750" y="48" width="400" height="50" fill="#fafafa" stroke-dasharray="5 4"/>
+  </g>
+  <g font-size="12.5" text-anchor="middle" fill="#333">
+    <text x="65" y="70" font-weight="700">nvs</text><text x="65" y="87">24 KiB</text>
+    <text x="120" y="70" font-weight="700" font-size="10.5">phy</text><text x="120" y="87" font-size="10.5">4K</text>
+    <text x="375" y="70" font-weight="700">factory (aplicación)</text><text x="375" y="87">1,5 MiB · 0x10000</text>
+    <text x="680" y="70" font-weight="700" fill="#8f2468">logstore</text><text x="680" y="87" fill="#8f2468">256 KiB · 0x190000</text>
+    <text x="950" y="78" fill="#999">libre</text>
+  </g>
+
+  <!-- anillo -->
+  <text x="30" y="142" font-size="16" font-weight="700" fill="#3c418f">2 · Anillo de sectores de "logstore" (64 sectores de 4 KiB, 128 registros por sector)</text>
+  <g stroke="#b5338a" stroke-width="1.2">
+    <rect x="30"  y="162" width="64" height="46" fill="#f8d9ec"/><rect x="94"  y="162" width="64" height="46" fill="#f8d9ec"/>
+    <rect x="158" y="162" width="64" height="46" fill="#f8d9ec"/><rect x="222" y="162" width="64" height="46" fill="#f8d9ec"/>
+    <rect x="286" y="162" width="64" height="46" fill="#f8d9ec"/><rect x="350" y="162" width="64" height="46" fill="#fbeaf4"/>
+    <rect x="414" y="162" width="64" height="46" fill="#fff"/><rect x="478" y="162" width="64" height="46" fill="#fff"/>
+    <rect x="542" y="162" width="64" height="46" fill="#fff"/><rect x="606" y="162" width="64" height="46" fill="#fff"/>
+    <rect x="670" y="162" width="64" height="46" fill="#fff"/><rect x="734" y="162" width="64" height="46" fill="#fff"/>
+    <rect x="798" y="162" width="64" height="46" fill="#fff"/><rect x="862" y="162" width="64" height="46" fill="#fff"/>
+    <rect x="926" y="162" width="64" height="46" fill="#fff"/><rect x="990" y="162" width="160" height="46" fill="#fff" stroke-dasharray="4 4"/>
+  </g>
+  <g font-size="12" text-anchor="middle" fill="#8f2468">
+    <text x="62" y="190">sector 0</text><text x="126" y="190">1</text><text x="190" y="190">2</text><text x="254" y="190">3</text>
+    <text x="318" y="190">4</text><text x="382" y="190">5 ← head</text><text x="446" y="190" fill="#999">6 (vacío)</text>
+    <text x="510" y="190" fill="#999">7</text><text x="574" y="190" fill="#999">…</text><text x="1070" y="190" fill="#999">… hasta el sector 63</text>
+  </g>
+  <line x1="62" y1="262" x2="62" y2="212" stroke="#3c418f" stroke-width="2" marker-end="url(#a)"/>
+  <text x="62" y="278" text-anchor="middle" font-size="12.5" fill="#3c418f" font-weight="700">rd</text>
+  <text x="30" y="294" text-anchor="start" font-size="12" fill="#555">primer registro sin ACK</text>
+  <line x1="398" y1="262" x2="398" y2="212" stroke="#d64545" stroke-width="2" marker-end="url(#a)"/>
+  <text x="398" y="278" text-anchor="middle" font-size="12.5" fill="#d64545" font-weight="700">head</text>
+  <text x="398" y="294" text-anchor="middle" font-size="12" fill="#555">siguiente slot a escribir</text>
+  <text x="590" y="262" font-size="12.5" fill="#444">· Se escribe siempre en orden. Al entrar en un sector se comprueba si está en blanco y, si no, se borra.</text>
+  <text x="590" y="280" font-size="12.5" fill="#444">· Si el anillo da la vuelta se sobrescribe lo más antiguo (drop-oldest) y se cuentan y anotan los perdidos.</text>
+  <text x="590" y="298" font-size="12.5" fill="#444">· Al arrancar se escanea todo: los slots con CRC erróneo (corte de luz a mitad de escritura) se descartan.</text>
+
+  <!-- registro -->
+  <text x="30" y="344" font-size="16" font-weight="700" fill="#3c418f">3 · Registro de log: 32 bytes (log_record_t)</text>
+  <g font-size="13" text-anchor="middle">
+    <rect x="30"  y="366" width="160" height="62" fill="#eef0fa" stroke="#3c418f" stroke-width="1.5"/><text x="110" y="394" font-weight="700">seq</text><text x="110" y="414" font-size="12" fill="#555">uint32 · 4 B</text>
+    <rect x="190" y="366" width="160" height="62" fill="#eef0fa" stroke="#3c418f" stroke-width="1.5"/><text x="270" y="394" font-weight="700">boot</text><text x="270" y="414" font-size="12" fill="#555">uint32 · 4 B</text>
+    <rect x="350" y="366" width="160" height="62" fill="#eef0fa" stroke="#3c418f" stroke-width="1.5"/><text x="430" y="394" font-weight="700">ts_ms</text><text x="430" y="414" font-size="12" fill="#555">uint32 · 4 B</text>
+    <rect x="510" y="366" width="40"  height="62" fill="#dff6f2" stroke="#3c418f" stroke-width="1.5"/><text x="530" y="394" font-weight="700" font-size="11.5">type</text><text x="530" y="414" font-size="11" fill="#555">1 B</text>
+    <rect x="550" y="366" width="40"  height="62" fill="#dff6f2" stroke="#3c418f" stroke-width="1.5"/><text x="570" y="394" font-weight="700" font-size="11.5">src</text><text x="570" y="414" font-size="11" fill="#555">1 B</text>
+    <rect x="590" y="366" width="80"  height="62" fill="#dff6f2" stroke="#3c418f" stroke-width="1.5"/><text x="630" y="394" font-weight="700">value</text><text x="630" y="414" font-size="12" fill="#555">int16 · 2 B</text>
+    <rect x="670" y="366" width="160" height="62" fill="#dff6f2" stroke="#3c418f" stroke-width="1.5"/><text x="750" y="394" font-weight="700">aux</text><text x="750" y="414" font-size="12" fill="#555">int32 · 4 B</text>
+    <rect x="830" y="366" width="160" height="62" fill="#f1f1f1" stroke="#3c418f" stroke-width="1.5"/><text x="910" y="394" font-weight="700">rsv</text><text x="910" y="414" font-size="12" fill="#555">reservado · 8 B</text>
+    <rect x="990" y="366" width="160" height="62" fill="#fde8e8" stroke="#d64545" stroke-width="2.5"/><text x="1070" y="394" font-weight="700" fill="#b0302f">crc</text><text x="1070" y="414" font-size="12" fill="#b0302f">CRC-32 de los 28 B previos</text>
+  </g>
+  <text x="30" y="458" font-size="12.5" fill="#444">type: 1 BOOT · 2 TEMP (value = centésimas de °C) · 3 STATE (value = nuevo, aux = anterior) · 4 OVERFLOW (aux = registros perdidos) · 5 FALLO (value = sensor discrepante, aux = salud)</text>
+  <text x="30" y="478" font-size="12.5" fill="#444">Slot vacío = 32 × 0xFF (borrado). Slot no vacío con CRC incorrecto = escritura interrumpida → se ignora y se salta.</text>
+
+  <!-- seq & meta -->
+  <text x="30" y="530" font-size="16" font-weight="700" fill="#3c418f">4 · Metadatos en NVS y numeración que nunca se repite</text>
+  <text x="30" y="556" font-size="12.5" fill="#444">· reserved: la secuencia se reserva por bloques de 64 (una escritura en NVS cada 64 eventos, no una por evento).</text>
+  <text x="30" y="576" font-size="12.5" fill="#444">· Tras cualquier reinicio next_seq = max(reserved, última seq en flash + 1, último ACK + 1): nunca se reutiliza un número, así que el receptor puede deduplicar por seq.</text>
+  <text x="30" y="596" font-size="12.5" fill="#444">· acked: último ACK persistido (cada 64 confirmaciones y al terminar la sincronización); boot: contador de arranques.</text>
+  <text x="30" y="616" font-size="12.5" fill="#444">· Un salto de numeración tras un reinicio es normal (se pierde el resto del bloque reservado): el receptor lo distingue por el campo boot.</text>
+</svg>

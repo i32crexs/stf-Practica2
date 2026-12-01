@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>STF P2 · Receptor del log del ESP32</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --indigo:#3c418f; --teal:#00a99d; --magenta:#b5338a; --red:#d64545; --amber:#e0a100;
+    --bg:#f4f6fb; --card:#ffffff; --ink:#1d2140; --mute:#6b7194; --line:#dde1ee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+  header{background:var(--indigo);color:#fff;padding:14px 28px;display:flex;align-items:center;gap:18px}
+  header h1{font-size:18px;margin:0;font-weight:600;flex:1}
+  header small{opacity:.75;font-weight:400}
+  .pill{padding:6px 16px;border-radius:999px;font-weight:700;letter-spacing:.04em;font-size:13px}
+  .pill.on{background:var(--teal)} .pill.off{background:var(--red)} .pill.wait{background:#7c80b8}
+  main{max-width:1180px;margin:22px auto;padding:0 20px}
+  .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .card .k{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  .card .v{font-size:28px;font-weight:700;margin-top:2px}
+  .card .s{color:var(--mute);font-size:12px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}
+  .panel h2{margin:0 0 10px;font-size:15px;color:var(--indigo)}
+  canvas{width:100%;height:290px;display:block}
+  .legend{display:flex;gap:18px;color:var(--mute);font-size:12px;margin-top:6px;flex-wrap:wrap}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+  .legend b{display:inline-block;width:18px;height:11px;margin-right:5px;vertical-align:-1px;background:rgba(214,69,69,.2);border:1px solid rgba(214,69,69,.5)}
+  .row{display:flex;gap:18px;align-items:flex-start}
+  .row>.panel{flex:1;margin-bottom:0}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;color:var(--mute);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line);padding:6px 8px}
+  td{padding:5px 8px;border-bottom:1px solid #eef0f7;font-variant-numeric:tabular-nums}
+  tr.rec td{background:#faf0f7}
+  .tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:11px;font-weight:700;color:#fff}
+  .t-TEMP{background:var(--teal)} .t-STATE{background:var(--indigo)} .t-BOOT{background:var(--amber)} .t-OVERFLOW{background:var(--red)} .t-FALLO{background:var(--magenta)}
+  .src-rec{color:var(--magenta);font-weight:600} .src-dir{color:var(--mute)}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  button{border:0;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;font-size:13px}
+  .b-red{background:var(--red);color:#fff} .b-amber{background:var(--amber);color:#fff} .b-gray{background:#e5e8f4;color:var(--ink)}
+  .note{color:var(--mute);font-size:12px;margin-top:8px}
+  .gap{font-size:12px;color:var(--mute);margin-top:4px}
+  .banner{display:none;margin-bottom:14px;padding:10px 16px;border-radius:10px;font-weight:600}
+  .banner.show{display:block} .banner.red{background:#fde8e8;color:#9b2323;border:1px solid #f3b9b9}
+  .banner.amber{background:#fff4d6;color:#7a5b00;border:1px solid #f0d98a}
+</style>
+</head>
+<body>
+<header>
+  <h1>Receptor del log del ESP32 <small>· STF · Práctica 2 · Wi-Fi + respaldo en flash</small></h1>
+  <span id="devname" style="opacity:.8"></span>
+  <span id="pill" class="pill wait">ESPERANDO DISPOSITIVO</span>
+</header>
+<main>
+  <div id="banner" class="banner"></div>
+  <div class="cards">
+    <div class="card"><div class="k">Eventos recibidos</div><div class="v" id="c_rx">0</div><div class="s" id="c_rx_s">&nbsp;</div></div>
+    <div class="card"><div class="k">Recuperados de la flash</div><div class="v" id="c_rec" style="color:var(--magenta)">0</div><div class="s">llegaron con retraso &gt; 3 s</div></div>
+    <div class="card"><div class="k">Duplicados descartados</div><div class="v" id="c_dup">0</div><div class="s">reenvíos tras un corte</div></div>
+    <div class="card"><div class="k">Huecos por pérdida</div><div class="v" id="c_gap">0</div><div class="s" id="c_gap_s">mismo arranque</div></div>
+    <div class="card"><div class="k">Último dato</div><div class="v" id="c_last">—</div><div class="s" id="c_last_s">&nbsp;</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>Temperatura por hora real del evento</h2>
+    <canvas id="chart"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--teal)"></i>llegó en directo</span>
+      <span><i style="background:var(--magenta)"></i>recuperado de la flash del ESP32</span>
+      <span><b></b>sin enlace con el receptor</span>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="panel" style="flex:2">
+      <h2>Últimos eventos</h2>
+      <table><thead><tr><th>Seq</th><th>Hora del evento</th><th>Tipo</th><th>Detalle</th><th>Retraso</th><th>Llegada</th></tr></thead><tbody id="rows"></tbody></table>
+      <div class="gap" id="gaps"></div>
+    </div>
+    <div class="panel" style="flex:1">
+      <h2>Inyección de fallos</h2>
+      <div class="btns">
+        <button class="b-red" onclick="act('cut',20)">Cortar enlace 20 s</button>
+        <button class="b-red" onclick="act('cut',60)">Cortar 60 s</button>
+        <button class="b-amber" onclick="act('mute',15)">Silenciar 15 s</button>
+        <button class="b-gray" onclick="act('heal',0)">Retirar fallos</button>
+      </div>
+      <p class="note"><b>Cortar</b>: cierra la conexión y rechaza reconexiones (como si el router cayera).<br>
+      <b>Silenciar</b>: sigue conectado pero deja de contestar (enlace half-open): el ESP32 debe detectarlo por el timeout de ACK.</p>
+      <p class="note">Durante el fallo el ESP32 guarda los cambios en su flash; al retirarlo, los vuelca en orden y vuelve a ONLINE.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+const MODE = {0:'OFFLINE',1:'SYNC',2:'ONLINE'};
+const $ = id => document.getElementById(id);
+const fmt = t => new Date(t*1000).toLocaleTimeString('es-ES');
+function act(a,s){ fetch('/api/'+a+'?s='+s); }
+
+function draw(d){
+  const cv = $('chart'), dpr = window.devicePixelRatio||1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  cv.width = W*dpr; cv.height = H*dpr;
+  const g = cv.getContext('2d'); g.scale(dpr,dpr); g.clearRect(0,0,W,H);
+  const pts = d.records.filter(r=>r.type===2);
+  const L=46,R=14,T=10,B=26;
+  if(pts.length<2){ g.fillStyle='#6b7194'; g.font='13px Segoe UI'; g.fillText('Esperando datos…',L,H/2); return; }
+  const t0 = Math.min(...pts.map(r=>r.wall)), t1 = Math.max(d.now, ...pts.map(r=>r.wall));
+  let lo = Math.min(...pts.map(r=>r.value))/100, hi = Math.max(...pts.map(r=>r.value))/100;
+  lo = Math.floor(lo-1); hi = Math.ceil(hi+1);
+  const x = t => L + (t-t0)/(t1-t0||1)*(W-L-R), y = v => T + (1-(v-lo)/(hi-lo))*(H-T-B);
+  // rejilla
+  g.strokeStyle='#e8ebf5'; g.fillStyle='#6b7194'; g.font='11px Segoe UI'; g.lineWidth=1;
+  for(let v=lo; v<=hi; v+=Math.max(1,Math.round((hi-lo)/5))){ g.beginPath(); g.moveTo(L,y(v)); g.lineTo(W-R,y(v)); g.stroke(); g.fillText(v+' °C',6,y(v)+4); }
+  for(let i=0;i<=5;i++){ const t=t0+(t1-t0)*i/5; g.fillText(fmt(t),x(t)-24,H-8); }
+  // bandas sin enlace (desde link_events)
+  let down=null;
+  const bands=[];
+  for(const e of d.link_events){ if(e.ev==='disconnected'){ down=e.t; } else if(e.ev==='connected' && down){ bands.push([down,e.t]); down=null; } }
+  if(down) bands.push([down,d.now]);
+  for(const [a,b] of bands){ if(b<t0) continue; g.fillStyle='rgba(214,69,69,.14)'; g.strokeStyle='rgba(214,69,69,.45)';
+    const xa=x(Math.max(a,t0)), xb=x(Math.min(b,t1)); g.fillRect(xa,T,xb-xa,H-T-B); g.strokeRect(xa,T,xb-xa,H-T-B); }
+  // linea y puntos
+  g.strokeStyle='#9aa0cf'; g.lineWidth=1.5; g.beginPath();
+  pts.forEach((r,i)=>{ const px=x(r.wall), py=y(r.value/100); i?g.lineTo(px,py):g.moveTo(px,py); }); g.stroke();
+  for(const r of pts){ g.fillStyle = r.recovered ? '#b5338a' : '#00a99d'; g.beginPath(); g.arc(x(r.wall), y(r.value/100), 3.6, 0, 7); g.fill(); }
+}
+
+function render(d){
+  const devs = Object.entries(d.devices);
+  const [name, dev] = devs[0] || ['',null];
+  $('devname').textContent = name ? name + ' · ' + dev.addr : '';
+  const pill = $('pill');
+  if(!dev){ pill.className='pill wait'; pill.textContent='ESPERANDO DISPOSITIVO'; }
+  else if(dev.connected){ pill.className='pill on'; pill.textContent='● CONECTADO'; }
+  else { pill.className='pill off'; pill.textContent='● DESCONECTADO · hace '+Math.round(d.now-dev.last_seen)+' s'; }
+
+  const b = $('banner');
+  if(d.cut_left>0){ b.className='banner show red'; b.textContent='FALLO INYECTADO: enlace cortado, quedan '+Math.ceil(d.cut_left)+' s'; }
+  else if(d.mute_left>0){ b.className='banner show amber'; b.textContent='FALLO INYECTADO: receptor mudo, quedan '+Math.ceil(d.mute_left)+' s'; }
+  else b.className='banner';
+
+  $('c_rx').textContent = d.total; $('c_rx_s').textContent = d.stats.bad_crc? d.stats.bad_crc+' tramas con CRC erróneo':'0 tramas con CRC erróneo';
+  $('c_rec').textContent = d.stats.recovered; $('c_dup').textContent = d.stats.duplicates;
+  $('c_gap').textContent = d.gaps_lost;
+  $('c_gap_s').textContent = d.gaps.some(g=>g.reason==='reinicio') ? 'saltos por reinicio: normales' : 'mismo arranque';
+  const lastT = [...d.records].reverse().find(r=>r.type===2);
+  if(lastT){ $('c_last').textContent = (lastT.value/100).toFixed(2)+' °C'; $('c_last_s').textContent = 'seq #'+lastT.seq+' · '+fmt(lastT.wall); }
+
+  const rows = [...d.records].reverse().slice(0,40).map(r=>{
+    const name = {1:'BOOT',2:'TEMP',3:'STATE',4:'OVERFLOW',5:'FALLO'}[r.type]||r.type;
+    let det = '';
+    if(r.type===2) det=(r.value/100).toFixed(2)+' °C';
+    else if(r.type===3) det=(MODE[r.aux]||r.aux)+' → '+(MODE[r.value]||r.value);
+    else if(r.type===1) det='arranque #'+r.boot+' (reset '+r.aux+')';
+    else if(r.type===5) det=(r.value? 'sensor '+r.value+' discrepante':'TMR sin discrepancias')+' (salud '+r.aux+')';
+    else det=r.aux+' registros perdidos';
+    return `<tr class="${r.recovered?'rec':''}"><td>${r.seq}</td><td>${fmt(r.wall)}</td><td><span class="tag t-${name}">${name}</span></td><td>${det}</td>
+      <td>${r.delay_s>0.5? r.delay_s.toFixed(1)+' s':'—'}</td><td class="${r.recovered?'src-rec':'src-dir'}">${r.recovered?'recuperado de flash':'directo'}</td></tr>`;
+  }).join('');
+  $('rows').innerHTML = rows;
+  $('gaps').textContent = d.gaps.length ? 'Saltos de secuencia: '+d.gaps.map(g=>`#${g.from}–#${g.to} (${g.n}, ${g.reason})`).join(' · ') : 'Sin saltos de secuencia: log completo.';
+  draw(d);
+}
+
+async function tick(){
+  try{ const r = await fetch('/api/state'); render(await r.json()); }catch(e){}
+  setTimeout(tick, 1000);
+}
+tick();
+</script>
+</body>
+</html>

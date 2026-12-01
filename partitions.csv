@@ -1,0 +1,9 @@
+# Name,    Type, SubType, Offset,   Size,     Flags
+# Tabla de particiones para ESP32 de 4 MB.
+# 'logstore' es la region de flash dedicada al log circular (ver flashlog.h):
+# 256 KiB = 64 sectores de 4 KiB = 8192 registros de 32 B (se reservan 128
+# slots como sector de trabajo => 8064 registros utiles, ~2,2 h a 1 evento/s).
+nvs,       data, nvs,     0x9000,   0x6000,
+phy_init,  data, phy,     0xf000,   0x1000,
+factory,   app,  factory, 0x10000,  0x180000,
+logstore,  data, 0x40,    0x190000, 0x40000,

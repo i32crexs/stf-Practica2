@@ -1,0 +1,34 @@
+[10:32:32] Receptor listo. TCP :5000  |  Dashboard http://localhost:8080  |  IP de este equipo: 10.46.92.61
+[10:32:32] Pon SERVER_IP "10.46.92.61" en include/secrets.h del ESP32. Ctrl+C para salir.
+[10:32:32] + esp32-sim CONECTADO desde 127.0.0.1:56183  (arranque #2, uptime 0.1s, pendientes en su flash: 18)  ->  READY last_seq=0
+[10:32:32] LOG #1     BOOT   arranque #1 (motivo reset 1)   RECUPERADO de la flash (de un arranque anterior)
+[10:32:32] LOG #2     TEMP   28.51 C        RECUPERADO de la flash (de un arranque anterior)
+[10:32:32] LOG #3     TEMP   29.01 C        RECUPERADO de la flash (de un arranque anterior)
+[10:32:32] LOG #4     TEMP   29.70 C        RECUPERADO de la flash (de un arranque anterior)
+[10:32:32] LOG #5     TEMP   26.71 C        RECUPERADO de la flash (de un arranque anterior)
+[10:32:32] LOG #6     TEMP   27.34 C        RECUPERADO de la flash (de un arranque anterior)
+[10:32:32] LOG #7     TEMP   28.03 C        RECUPERADO de la flash (de un arranque anterior)
+[10:32:32] LOG #8     TEMP   28.63 C        RECUPERADO de la flash (de un arranque anterior)
+[10:32:32] LOG #9     TEMP   29.15 C        RECUPERADO de la flash (de un arranque anterior)
+[10:32:32] LOG #10    TEMP   29.66 C        RECUPERADO de la flash (de un arranque anterior)
+[10:32:32] LOG #11    TEMP   29.15 C        RECUPERADO de la flash (de un arranque anterior)
+[10:32:32] LOG #12    TEMP   28.61 C        RECUPERADO de la flash (de un arranque anterior)
+[10:32:32] LOG #13    TEMP   28.09 C        RECUPERADO de la flash (de un arranque anterior)
+[10:32:32] LOG #14    TEMP   28.59 C        RECUPERADO de la flash (de un arranque anterior)
+[10:32:32] LOG #15    TEMP   28.06 C        RECUPERADO de la flash (de un arranque anterior)
+[10:32:32] LOG #16    TEMP   27.42 C        RECUPERADO de la flash (de un arranque anterior)
+[10:32:32] LOG #65    BOOT   arranque #2 (motivo reset 1)   directo
+[10:32:32] LOG #66    TEMP   28.51 C        directo
+[10:32:32] LOG #67    ESTADO OFFLINE -> SYNC   directo
+[10:32:32] LOG #68    ESTADO SYNC -> ONLINE   directo
+[10:32:32] LOG #69    TEMP   29.03 C        directo
+[10:32:33] LOG #70    TEMP   29.70 C        directo
+[10:32:34] LOG #71    TEMP   26.71 C        directo
+[10:32:43] LOG #72    TEMP   27.21 C        directo
+[10:32:44] LOG #73    TEMP   27.85 C        directo
+[10:32:46] LOG #74    TEMP   28.43 C        directo
+[10:32:47] LOG #75    TEMP   28.99 C        directo
+[10:32:48] LOG #76    TEMP   29.52 C        directo
+[10:32:53] LOG #77    TEMP   29.01 C        directo
+[10:32:54] LOG #78    TEMP   28.48 C        directo
+[10:32:56] - esp32-sim DESCONECTADO (127.0.0.1:56183)

@@ -13,13 +13,20 @@
 
 // propias
 #include "config.h"
+#include "sensor_model.h"
 
-static const char *TAG = "STF_P1:task_votador";
+static const char *TAG = "STF_P2:task_votador";
 
+// TMR con diagnostico (practica 1, punto 6).
+//
+// Cambios respecto a la practica 1: la salud del TMR ya no es un estado de la
+// maquina del sistema (esa describe el enlace con el receptor). Se informa al
+// monitor en cada mensaje (health / faulty_id) y alli se registra como evento.
+// Solo el caso CRITICAL (los tres sensores discrepan) lleva al sistema a ERROR.
 SYSTEM_TASK(TASK_VOTADOR)
 {
     TASK_BEGIN();
-    ESP_LOGI(TAG, "Task Votador running (Punto 6 - TMR con Diagnóstico)");
+    ESP_LOGI(TAG, "Task Votador running (TMR con diagnostico)");
 
     task_votador_args_t* ptr_args = (task_votador_args_t*) TASK_ARGS;
     RingbufHandle_t* rbuf_vot = ptr_args->rbuf_votador;
@@ -32,13 +39,14 @@ SYSTEM_TASK(TASK_VOTADOR)
     void *ptr_tx;
 
     int i = 0;
-    uint8_t faulty_sensor = 0; // 0 = todos OK, 1 = falla T1, 2 = falla T2, 3 = falla T3
+    uint8_t faulty_sensor = 0;      // 0 = todos OK, 1..3 = sensor discrepante
+    uint8_t health = TMR_OK;
 
     TASK_LOOP()
     {
         ptr_rx = xRingbufferReceive(*rbuf_vot, &length, pdMS_TO_TICKS(1000));
 
-        if (ptr_rx != NULL) 
+        if (ptr_rx != NULL)
         {
             votador_msg_t msg_in = *((votador_msg_t *) ptr_rx);
             vRingbufferReturnItem(*rbuf_vot, ptr_rx);
@@ -48,65 +56,57 @@ SYSTEM_TASK(TASK_VOTADOR)
             uint16_t C = msg_in.lsb3;
             i++;
 
-            // 1. Votación lógica mayoritaria aplicando la máscara
+            // 1. Votacion logica mayoritaria aplicando la mascara
             uint16_t R = (((A & B) | (A & C) | (B & C)) & mask);
 
-            // 2. Comprobación del estado de los sensores cada N periodos
+            // 2. Comprobacion del estado de los sensores cada N periodos
             if (i % N == 0)
             {
                 uint16_t Am = A & mask;
                 uint16_t Bm = B & mask;
                 uint16_t Cm = C & mask;
-                uint8_t current_st = GET_ST_FROM_TASK();
 
-                if (Am == Bm && Bm == Cm) 
+                if (Am == Bm && Bm == Cm)
                 {
-                    // Caso i: Los tres sensores coinciden dentro de la máscara
+                    // Caso i: los tres sensores coinciden dentro de la mascara
                     faulty_sensor = 0;
-                    if (current_st != NORMAL_MODE) {
-                        SWITCH_ST_FROM_TASK(NORMAL_MODE);
-                    }
+                    health = TMR_OK;
                 }
                 else if (Am == Bm && Am != Cm)
                 {
-                    // Caso ii: A y B coinciden, pero C (Sensor 3) discrepa
-                    faulty_sensor = 3;
-                    if (current_st != WARNING_MODE) {
-                        SWITCH_ST_FROM_TASK(WARNING_MODE);
-                    }
+                    faulty_sensor = 3;          // caso ii: discrepa el sensor 3
+                    health = TMR_WARNING;
                 }
                 else if (Am == Cm && Am != Bm)
                 {
-                    // Caso ii: A y C coinciden, pero B (Sensor 2) discrepa
-                    faulty_sensor = 2;
-                    if (current_st != WARNING_MODE) {
-                        SWITCH_ST_FROM_TASK(WARNING_MODE);
-                    }
+                    faulty_sensor = 2;          // caso ii: discrepa el sensor 2
+                    health = TMR_WARNING;
                 }
                 else if (Bm == Cm && Bm != Am)
                 {
-                    // Caso ii: B y C coinciden, pero A (Sensor 1) discrepa
-                    faulty_sensor = 1;
-                    if (current_st != WARNING_MODE) {
-                        SWITCH_ST_FROM_TASK(WARNING_MODE);
-                    }
+                    faulty_sensor = 1;          // caso ii: discrepa el sensor 1
+                    health = TMR_WARNING;
                 }
-                else 
+                else
                 {
-                    // Caso iii: Discrepancias significativas entre los tres sensores
-                    if (current_st != CRITICAL_ERROR) {
-                        SWITCH_ST_FROM_TASK(CRITICAL_ERROR);
-                    }
+                    // Caso iii: discrepancias significativas entre los tres sensores
+                    health = TMR_CRITICAL;
+                    if (GET_ST_FROM_TASK() != ERROR)
+                        SWITCH_ST_FROM_TASK(ERROR);
                 }
             }
 
-            // 3. Envía el valor votado y el sensor defectuoso (si lo hay) a Monitor
+            // 3. Envia al monitor el valor votado (mascara), el valor central
+            //    (resolucion completa) y el diagnostico
             if (xRingbufferSendAcquire(*rbuf_mon, &ptr_tx, sizeof(monitor_msg_t), pdMS_TO_TICKS(100)) == pdTRUE)
             {
-                monitor_msg_t msg_out = {
-                    .voted_lsb = R,
-                    .faulty_id = faulty_sensor
-                };
+                monitor_msg_t msg_out;
+                memset(&msg_out, 0, sizeof(msg_out));
+                msg_out.source = SRC_SENSOR;
+                msg_out.voted_lsb = R;
+                msg_out.median_lsb = median3_u16(A, B, C);
+                msg_out.faulty_id = faulty_sensor;
+                msg_out.health = health;
                 memcpy(ptr_tx, &msg_out, sizeof(monitor_msg_t));
                 xRingbufferSendComplete(*rbuf_mon, ptr_tx);
             }

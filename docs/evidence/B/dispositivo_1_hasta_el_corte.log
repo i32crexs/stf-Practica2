@@ -1,0 +1,65 @@
+I (1) STF_P2:main: Starting STF_P2 system (SIMULADOR PC)  [esp32-sim -> 127.0.0.1:5000]
+I (7) STF_P2:flash: Particion simulada 'flash_sim.bin': 256 KiB
+I (9) STF_P2:task_comms: Log en flash: arranque #1, 8192 registros, recuperados=0 pendientes=0 corruptos=0 siguiente_seq=1
+W (11) STF_P2:main: State: OFFLINE -> los cambios se guardan en la flash
+I (15) STF_P2:task_sensor: Cambio de temperatura: 28.51 C -> evento
+W (34) STF_P2:task_comms: T=28.51 C -> GUARDADO EN FLASH (pendientes: 2)
+I (35) STF_P2:task_comms: Conectando con 127.0.0.1:5000 (intento 1)...
+[OFFLINE] T= 28.51 C | tx=0 ack=0 | flash: pend=2/8064 almac=2 drenados=0 | caidas=0 retx=0
+I (818) STF_P2:task_sensor: Cambio de temperatura: 29.01 C -> evento
+W (820) STF_P2:task_comms: T=29.01 C -> GUARDADO EN FLASH (pendientes: 3)
+I (2041) STF_P2:task_sensor: Cambio de temperatura: 29.70 C -> evento
+W (2044) STF_P2:task_comms: T=29.70 C -> GUARDADO EN FLASH (pendientes: 4)
+[OFFLINE] T= 29.70 C | tx=0 ack=0 | flash: pend=4/8064 almac=4 drenados=0 | caidas=0 retx=0
+W (2072) STF_P2:task_comms: Enlace con el receptor no disponible (conexion rechazada). Reintento en 1000 ms
+I (3079) STF_P2:task_comms: Conectando con 127.0.0.1:5000 (intento 2)...
+I (3236) STF_P2:task_sensor: Cambio de temperatura: 26.71 C -> evento
+W (3239) STF_P2:task_comms: T=26.71 C -> GUARDADO EN FLASH (pendientes: 5)
+[OFFLINE] T= 26.71 C | tx=0 ack=0 | flash: pend=5/8064 almac=5 drenados=0 | caidas=0 retx=0
+W (5125) STF_P2:task_comms: Enlace con el receptor no disponible (conexion rechazada). Reintento en 2000 ms
+[OFFLINE] T= 26.71 C | tx=0 ack=0 | flash: pend=5/8064 almac=5 drenados=0 | caidas=0 retx=0
+I (7128) STF_P2:task_comms: Conectando con 127.0.0.1:5000 (intento 3)...
+[OFFLINE] T= 26.71 C | tx=0 ack=0 | flash: pend=5/8064 almac=5 drenados=0 | caidas=0 retx=0
+W (9162) STF_P2:task_comms: Enlace con el receptor no disponible (conexion rechazada). Reintento en 4000 ms
+[OFFLINE] T= 26.71 C | tx=0 ack=0 | flash: pend=5/8064 almac=5 drenados=0 | caidas=0 retx=0
+I (12032) STF_P2:task_sensor: Cambio de temperatura: 27.34 C -> evento
+W (12035) STF_P2:task_comms: T=27.34 C -> GUARDADO EN FLASH (pendientes: 6)
+[OFFLINE] T= 27.34 C | tx=0 ack=0 | flash: pend=6/8064 almac=6 drenados=0 | caidas=0 retx=0
+I (13162) STF_P2:task_comms: Conectando con 127.0.0.1:5000 (intento 4)...
+I (13629) STF_P2:task_sensor: Cambio de temperatura: 28.03 C -> evento
+W (13632) STF_P2:task_comms: T=28.03 C -> GUARDADO EN FLASH (pendientes: 7)
+[OFFLINE] T= 28.03 C | tx=0 ack=0 | flash: pend=7/8064 almac=7 drenados=0 | caidas=0 retx=0
+I (14846) STF_P2:task_sensor: Cambio de temperatura: 28.63 C -> evento
+W (14849) STF_P2:task_comms: T=28.63 C -> GUARDADO EN FLASH (pendientes: 8)
+W (15190) STF_P2:task_comms: Enlace con el receptor no disponible (conexion rechazada). Reintento en 8000 ms
+I (16036) STF_P2:task_sensor: Cambio de temperatura: 29.15 C -> evento
+W (16040) STF_P2:task_comms: T=29.15 C -> GUARDADO EN FLASH (pendientes: 9)
+[OFFLINE] T= 29.15 C | tx=0 ack=0 | flash: pend=9/8064 almac=9 drenados=0 | caidas=0 retx=0
+[OFFLINE] T= 29.15 C | tx=0 ack=0 | flash: pend=9/8064 almac=9 drenados=0 | caidas=0 retx=0
+I (18445) STF_P2:task_sensor: Cambio de temperatura: 29.66 C -> evento
+W (18500) STF_P2:task_comms: T=29.66 C -> GUARDADO EN FLASH (pendientes: 10)
+[OFFLINE] T= 29.66 C | tx=0 ack=0 | flash: pend=10/8064 almac=10 drenados=0 | caidas=0 retx=0
+I (21217) STF_P2:task_sensor: Cambio de temperatura: 29.15 C -> evento
+W (21235) STF_P2:task_comms: T=29.15 C -> GUARDADO EN FLASH (pendientes: 11)
+[OFFLINE] T= 29.15 C | tx=0 ack=0 | flash: pend=11/8064 almac=11 drenados=0 | caidas=0 retx=0
+I (22830) STF_P2:task_sensor: Cambio de temperatura: 28.61 C -> evento
+W (22834) STF_P2:task_comms: T=28.61 C -> GUARDADO EN FLASH (pendientes: 12)
+I (23207) STF_P2:task_comms: Conectando con 127.0.0.1:5000 (intento 5)...
+[OFFLINE] T= 28.61 C | tx=0 ack=0 | flash: pend=12/8064 almac=12 drenados=0 | caidas=0 retx=0
+I (25215) STF_P2:task_sensor: Cambio de temperatura: 28.09 C -> evento
+W (25217) STF_P2:task_comms: T=28.09 C -> GUARDADO EN FLASH (pendientes: 13)
+W (25246) STF_P2:task_comms: Enlace con el receptor no disponible (conexion rechazada). Reintento en 8000 ms
+[OFFLINE] T= 28.09 C | tx=0 ack=0 | flash: pend=13/8064 almac=13 drenados=0 | caidas=0 retx=0
+[OFFLINE] T= 28.09 C | tx=0 ack=0 | flash: pend=13/8064 almac=13 drenados=0 | caidas=0 retx=0
+I (29219) STF_P2:task_sensor: Cambio de temperatura: 28.59 C -> evento
+W (29222) STF_P2:task_comms: T=28.59 C -> GUARDADO EN FLASH (pendientes: 14)
+[OFFLINE] T= 28.59 C | tx=0 ack=0 | flash: pend=14/8064 almac=14 drenados=0 | caidas=0 retx=0
+[OFFLINE] T= 28.59 C | tx=0 ack=0 | flash: pend=14/8064 almac=14 drenados=0 | caidas=0 retx=0
+I (33251) STF_P2:task_comms: Conectando con 127.0.0.1:5000 (intento 6)...
+[OFFLINE] T= 28.59 C | tx=0 ack=0 | flash: pend=14/8064 almac=14 drenados=0 | caidas=0 retx=0
+I (34442) STF_P2:task_sensor: Cambio de temperatura: 28.06 C -> evento
+W (34445) STF_P2:task_comms: T=28.06 C -> GUARDADO EN FLASH (pendientes: 15)
+W (35261) STF_P2:task_comms: Enlace con el receptor no disponible (conexion rechazada). Reintento en 8000 ms
+I (35635) STF_P2:task_sensor: Cambio de temperatura: 27.42 C -> evento
+W (35639) STF_P2:task_comms: T=27.42 C -> GUARDADO EN FLASH (pendientes: 16)
+E (35639) STF_P2:main: *** CORTE DE ALIMENTACION SIMULADO (15 eventos) ***

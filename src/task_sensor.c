@@ -19,8 +19,9 @@
 // propias
 #include "config.h"
 #include "therm.h"
+#include "sensor_model.h"
 
-static const char *TAG = "STF_P1:task_sensor";
+static const char *TAG = "STF_P2:task_sensor";
 
 static SemaphoreHandle_t semSample = NULL;
 static void tmrSampleCallback(void* arg)
@@ -31,7 +32,7 @@ static void tmrSampleCallback(void* arg)
 SYSTEM_TASK(TASK_SENSOR)
 {   
     TASK_BEGIN();
-    ESP_LOGI(TAG, "Task Sensor running");
+    ESP_LOGI(TAG, "Task Sensor running (%s)", SENSOR_SIMULATED ? "TMR SIMULADO" : "3 termistores reales");
 
     // Desempaqueta los argumentos de configuración
     task_sensor_args_t* ptr_args = (task_sensor_args_t*) TASK_ARGS;
@@ -51,12 +52,14 @@ SYSTEM_TASK(TASK_SENSOR)
     ESP_ERROR_CHECK(esp_timer_start_periodic(tmrSample, period_us));
     
     void *ptr;
+#if !SENSOR_SIMULATED
     therm_t t1, t2, t3;
 
-    // Configuración de los 3 termistores (ajusta los pines a tu protoboard si es necesario)
-    therm_config(&t1, 35, 15);
-    therm_config(&t2, 26, 14);
-    therm_config(&t3, 25, 19);
+    // Configuración de los 3 termistores (pines en config.h)
+    therm_config(&t1, THERM1_GPIO, THERM1_PWR);
+    therm_config(&t2, THERM2_GPIO, THERM2_PWR);
+    therm_config(&t3, THERM3_GPIO, THERM3_PWR);
+#endif
 
     TASK_LOOP()
     {
@@ -64,9 +67,20 @@ SYSTEM_TASK(TASK_SENSOR)
         {   
             // Lectura en binario crudo (uint16_t) de los 3 termistores
             votador_msg_t msg;
+#if SENSOR_SIMULATED
+            // Los tres sensores simulados ven la misma temperatura; en la demo de fallo
+            // (SENSOR_SIM_FAULT) el sensor 3 se desvía 8 °C durante 25 s de cada 120 s.
+            uint32_t now_ms = (uint32_t)(esp_timer_get_time() / 1000ULL);
+            uint32_t phase = (now_ms / 1000u) % 120u;
+            int16_t tc = sim_temp_centi(now_ms);
+            msg.lsb1 = sim_lsb_from_centi(tc);
+            msg.lsb2 = sim_lsb_from_centi(tc);
+            msg.lsb3 = sim_lsb_from_centi((int16_t)(tc + ((SENSOR_SIM_FAULT && phase >= 60u && phase < 85u) ? 800 : 0)));
+#else
             msg.lsb1 = therm_read_lsb(t1);
             msg.lsb2 = therm_read_lsb(t2);
             msg.lsb3 = therm_read_lsb(t3);
+#endif
 
             ESP_LOGI(TAG, "LSB medidos -> T1: %u | T2: %u | T3: %u", msg.lsb1, msg.lsb2, msg.lsb3);
 

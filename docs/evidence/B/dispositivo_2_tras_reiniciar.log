@@ -1,0 +1,45 @@
+I (0) STF_P2:main: Starting STF_P2 system (SIMULADOR PC)  [esp32-sim -> 127.0.0.1:5000]
+I (9) STF_P2:flash: Particion simulada 'flash_sim.bin': 256 KiB
+I (11) STF_P2:task_comms: Log en flash: arranque #2, 8192 registros, recuperados=16 pendientes=16 corruptos=0 siguiente_seq=65
+W (15) STF_P2:main: State: OFFLINE -> los cambios se guardan en la flash
+I (21) STF_P2:task_sensor: Cambio de temperatura: 28.51 C -> evento
+W (26) STF_P2:task_comms: T=28.51 C -> GUARDADO EN FLASH (pendientes: 18)
+I (30) STF_P2:task_comms: Conectando con 127.0.0.1:5000 (intento 1)...
+[OFFLINE] T= 28.51 C | tx=0 ack=0 | flash: pend=18/8064 almac=2 drenados=0 | caidas=0 retx=0
+I (67) STF_P2:task_comms: TCP establecido. HELLO enviado, esperando READY...
+I (662) STF_P2:task_comms: READY: el receptor tiene hasta seq=0
+W (662) STF_P2:task_comms: >>> OFFLINE -> SYNC   (pendientes en flash: 18)
+W (821) STF_P2:task_comms: >>> SYNC -> ONLINE   (pendientes en flash: 0)
+I (849) STF_P2:task_sensor: Cambio de temperatura: 29.03 C -> evento
+I (850) STF_P2:task_comms: T=29.03 C -> enviado por Wi-Fi
+I (2047) STF_P2:task_sensor: Cambio de temperatura: 29.70 C -> evento
+I (2048) STF_P2:task_comms: T=29.70 C -> enviado por Wi-Fi
+[ONLINE ] T= 29.70 C | tx=22 ack=21 | flash: pend=0/8064 almac=3 drenados=19 | caidas=0 retx=0
+I (3239) STF_P2:task_sensor: Cambio de temperatura: 26.71 C -> evento
+I (3241) STF_P2:task_comms: T=26.71 C -> enviado por Wi-Fi
+[ONLINE ] T= 26.71 C | tx=23 ack=23 | flash: pend=0/8064 almac=3 drenados=19 | caidas=0 retx=0
+[ONLINE ] T= 26.71 C | tx=23 ack=23 | flash: pend=0/8064 almac=3 drenados=19 | caidas=0 retx=0
+[ONLINE ] T= 26.71 C | tx=23 ack=23 | flash: pend=0/8064 almac=3 drenados=19 | caidas=0 retx=0
+[ONLINE ] T= 26.71 C | tx=23 ack=23 | flash: pend=0/8064 almac=3 drenados=19 | caidas=0 retx=0
+I (11646) STF_P2:task_sensor: Cambio de temperatura: 27.21 C -> evento
+I (11647) STF_P2:task_comms: T=27.21 C -> enviado por Wi-Fi
+[ONLINE ] T= 27.21 C | tx=24 ack=24 | flash: pend=0/8064 almac=3 drenados=19 | caidas=0 retx=0
+I (13251) STF_P2:task_sensor: Cambio de temperatura: 27.85 C -> evento
+I (13252) STF_P2:task_comms: T=27.85 C -> enviado por Wi-Fi
+[ONLINE ] T= 27.85 C | tx=25 ack=25 | flash: pend=0/8064 almac=3 drenados=19 | caidas=0 retx=0
+I (14450) STF_P2:task_sensor: Cambio de temperatura: 28.43 C -> evento
+I (14451) STF_P2:task_comms: T=28.43 C -> enviado por Wi-Fi
+I (15640) STF_P2:task_sensor: Cambio de temperatura: 28.99 C -> evento
+I (15641) STF_P2:task_comms: T=28.99 C -> enviado por Wi-Fi
+[ONLINE ] T= 28.99 C | tx=27 ack=27 | flash: pend=0/8064 almac=3 drenados=19 | caidas=0 retx=0
+I (17245) STF_P2:task_sensor: Cambio de temperatura: 29.52 C -> evento
+I (17246) STF_P2:task_comms: T=29.52 C -> enviado por Wi-Fi
+[ONLINE ] T= 29.52 C | tx=28 ack=28 | flash: pend=0/8064 almac=3 drenados=19 | caidas=0 retx=0
+[ONLINE ] T= 29.52 C | tx=28 ack=28 | flash: pend=0/8064 almac=3 drenados=19 | caidas=0 retx=0
+I (21641) STF_P2:task_sensor: Cambio de temperatura: 29.01 C -> evento
+I (21642) STF_P2:task_comms: T=29.01 C -> enviado por Wi-Fi
+[ONLINE ] T= 29.01 C | tx=29 ack=29 | flash: pend=0/8064 almac=3 drenados=19 | caidas=0 retx=0
+I (23239) STF_P2:task_sensor: Cambio de temperatura: 28.48 C -> evento
+I (23240) STF_P2:task_comms: T=28.48 C -> enviado por Wi-Fi
+[ONLINE ] T= 28.48 C | tx=30 ack=30 | flash: pend=0/8064 almac=3 drenados=19 | caidas=0 retx=0
+I (25036) STF_P2:main: Fin de la simulacion (--duration)
