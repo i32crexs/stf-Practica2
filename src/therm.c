@@ -67,19 +67,23 @@ esp_err_t therm_config(therm_t* thermistor,
     adc_channel_t channel;
     esp_err_t ret_v, c;
     adc_oneshot_unit_handle_t hdlr;
+    // Una unidad ADC solo se puede crear una vez: los termistores que comparten
+    // unidad (los tres estan en el ADC1) reutilizan el mismo manejador.
+    static adc_oneshot_unit_handle_t unit_hdlr[SOC_ADC_PERIPH_NUM];
     ret_v = get_adc_info_from_gpio(gpio, &unit, &channel);
+    if (ret_v != ESP_OK) return ret_v;     // GPIO sin canal ADC
 
 	// Estructura de datos para configurar la unidad ADC
     adc_oneshot_unit_init_cfg_t unit_cfg = {
         .unit_id = unit,
         .clk_src = ADC_RTC_CLK_SRC_DEFAULT,
     };
-	// Establecimiento de la configuración en ADC
-    c = adc_oneshot_new_unit(&unit_cfg, &hdlr);
-
-    // Si el retorno es ESP_ERR_NOT_FOUND la unidad esta en uso
-    if(c==ESP_OK || c == ESP_ERR_NOT_FOUND)  c = ESP_OK;
-    else    ESP_ERROR_CHECK(c);
+	// Establecimiento de la configuración en ADC (solo la primera vez por unidad)
+    if (unit_hdlr[unit] == NULL) {
+        c = adc_oneshot_new_unit(&unit_cfg, &unit_hdlr[unit]);
+        ESP_ERROR_CHECK(c);
+    }
+    hdlr = unit_hdlr[unit];
 
 	// Estructura de datos para configurar el canal de la unidad ADC
     adc_oneshot_chan_cfg_t channel_cfg = {

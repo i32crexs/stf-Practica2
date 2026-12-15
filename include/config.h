@@ -65,12 +65,14 @@ enum { TMR_OK = 0, TMR_WARNING = 1, TMR_CRITICAL = 2 };
 #define THERMISTOR_ADC_UNIT    ADC_UNIT_1
 #define THERMISTOR_ADC_CHANNEL ADC_CHANNEL_6
 
-// Pines de los 3 termistores (GPIO de lectura, GPIO de alimentacion), como en la practica 1
+// Pines de los 3 termistores (GPIO de lectura, GPIO de alimentacion).
+// Los tres pines de lectura estan en el ADC1 (GPIO32..GPIO39): el ADC2 (GPIO25, GPIO26...)
+// lo usa el controlador Wi-Fi y sus lecturas fallan con la red activa.
 #define THERM1_GPIO 35
 #define THERM1_PWR  15
-#define THERM2_GPIO 26
+#define THERM2_GPIO 34
 #define THERM2_PWR  14
-#define THERM3_GPIO 25
+#define THERM3_GPIO 32
 #define THERM3_PWR  19
 
 // Configuracion del buffer ciclico

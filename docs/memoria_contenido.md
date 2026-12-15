@@ -50,7 +50,7 @@ El diseño se ha planteado como un ejercicio de Sistemas Tolerantes a Fallos: pa
 @img img/diag_arquitectura.png 17
 @cap Arquitectura general: tareas, buffers, almacenamiento y enlace con el receptor.
 
-El firmware se organiza con las mismas piezas de la práctica 1: una máquina de estados en `app_main` y tareas creadas con `system_task_start_in_core`. Los ficheros `system.c`, `system.h`, `therm.c` y `therm.h` son los de la práctica 1 sin modificar. El flujo de datos es: sensor, votador, monitor (que detecta los cambios), comunicaciones (que los envía o los guarda en flash) y, de vuelta, el estado del enlace hacia el monitor.
+El firmware se organiza con las mismas piezas de la práctica 1: una máquina de estados en `app_main` y tareas creadas con `system_task_start_in_core`. Los ficheros `system.c`, `system.h` y `therm.h` son los de la práctica 1 sin modificar; en `therm.c` solo se ha corregido la creación de la unidad ADC, que ahora se comparte entre los tres termistores. El flujo de datos es: sensor, votador, monitor (que detecta los cambios), comunicaciones (que los envía o los guarda en flash) y, de vuelta, el estado del enlace hacia el monitor.
 
 @tabcap Tareas del sistema.
 | Tarea | Núcleo | Prioridad | Pila | Función |
@@ -207,7 +207,7 @@ Son estimaciones teóricas: el ciclo de borrado de 100 000 es un valor típico d
 | Red | Modo punto de acceso: el propio ESP32 crea la red `ESPEPE` y el PC se une a ella. Modo estación: router Wi-Fi de 2,4 GHz |
 | Dispositivo receptor | PC en la misma red con JDK 11 o superior |
 
-Conexión de los tres termistores, igual que en la práctica 1 (los pines están en `config.h`): para cada uno, el pin de alimentación del divisor va a una pata del NTC y la otra pata va al nodo conectado al pin ADC; del nodo a masa, la resistencia fija de 10 kΩ. Los pares (ADC, alimentación) son (`GPIO35`, `GPIO15`), (`GPIO26`, `GPIO14`) y (`GPIO25`, `GPIO19`). El LED de estado es el azul de la placa (`GPIO2`).
+Conexión de los tres termistores (los pines están en `config.h`): para cada uno, el pin de alimentación del divisor va a una pata del NTC y la otra pata va al nodo conectado al pin ADC; del nodo a masa, la resistencia fija de 10 kΩ. Los pares (ADC, alimentación) son (`GPIO35`, `GPIO15`), (`GPIO34`, `GPIO14`) y (`GPIO32`, `GPIO19`). Los tres pines de lectura pertenecen al ADC1: el ADC2 (por ejemplo `GPIO25` y `GPIO26`) lo comparte el controlador Wi-Fi del ESP32 y sus lecturas fallan con la red activa. El LED de estado es el azul de la placa (`GPIO2`).
 
 ## 7.2 Configuración y compilación
 
