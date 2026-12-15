@@ -29,7 +29,9 @@ $LIGHT  = RGBc 238 240 250
 $CODEBG = RGBc 243 244 248
 $NOTEBG = RGBc 230 247 245
 $LINE   = RGBc 205 210 230
-$BODY = 'Merriweather'; $HF = 'Times New Roman'; $MONO = 'Nova Mono'
+# Todo el documento usa Merriweather, tamano 11 (titulos de apartado y portada, mayores).
+$BODY = 'Merriweather'; $HF = 'Merriweather'; $MONO = 'Merriweather'
+$SZ = 11
 
 $word = New-Object -ComObject Word.Application
 $word.Visible = $false
@@ -52,15 +54,16 @@ function Set-Style([int]$id, $font, $size, $bold, $italic, $color, $before, $aft
     $s.ParagraphFormat.SpaceBefore = $before; $s.ParagraphFormat.SpaceAfter = $after
     return $s
 }
-$n = Set-Style -1 $BODY 10 0 0 0 0 6
+$n = Set-Style -1 $BODY $SZ 0 0 0 0 6
 $n.ParagraphFormat.LineSpacingRule = 5; $n.ParagraphFormat.LineSpacing = $word.LinesToPoints(1.15)
 $n.ParagraphFormat.Alignment = 0
 $h1 = Set-Style -2 $BODY 14 0 0 0 22 8;  $h1.ParagraphFormat.KeepWithNext = -1
-$h2 = Set-Style -3 $BODY 11 1 0 $INDIGO 14 5; $h2.ParagraphFormat.KeepWithNext = -1
-$h3 = Set-Style -4 $BODY 10 0 1 $GREY 10 4; $h3.ParagraphFormat.KeepWithNext = -1
-$cap = Set-Style -35 $BODY 8 0 0 $GREY 3 12; $cap.ParagraphFormat.Alignment = 1
-$lb = Set-Style -49 $BODY 10 0 0 0 0 3
-$toc1 = Set-Style -20 $BODY 11 1 0 $INDIGO 0 9
+$h2 = Set-Style -3 $BODY $SZ 1 0 $INDIGO 14 5; $h2.ParagraphFormat.KeepWithNext = -1
+$h3 = Set-Style -4 $BODY $SZ 0 1 $GREY 10 4; $h3.ParagraphFormat.KeepWithNext = -1
+$cap = Set-Style -35 $BODY $SZ 0 0 $GREY 3 12; $cap.ParagraphFormat.Alignment = 1
+$lb = Set-Style -49 $BODY $SZ 0 0 0 0 3
+$toc1 = Set-Style -20 $BODY $SZ 1 0 $INDIGO 6 3
+$toc2 = Set-Style -21 $BODY $SZ 0 0 0 0 3; $toc2.ParagraphFormat.LeftIndent = 14
 $hdr = $doc.Styles.Item(-32); $hdr.Font.Name = $HF
 $ftr = $doc.Styles.Item(-33); $ftr.Font.Name = $HF
 
@@ -68,17 +71,17 @@ $ftr = $doc.Styles.Item(-33); $ftr.Font.Name = $HF
 $sec = $doc.Sections.Item(1)
 $h = $sec.Headers.Item(1).Range      # primary
 $h.Text = "Pr" + [char]0x00E1 + "ctica 2 - Sistemas Tolerantes a Fallos"
-$h.Font.Name = $HF; $h.Font.Size = 12; $h.Font.Bold = 1; $h.Font.Color = $INDIGO
+$h.Font.Name = $HF; $h.Font.Size = $SZ; $h.Font.Bold = 1; $h.Font.Color = $INDIGO
 $h.ParagraphFormat.Alignment = 2
 $f = $sec.Footers.Item(1).Range
 $f.Text = ""
 [void]$f.Fields.Add($f, 33)          # PAGE
 $f = $sec.Footers.Item(1).Range
-$f.Font.Name = $HF; $f.Font.Size = 12; $f.Font.Bold = 1; $f.Font.Color = $INDIGO
+$f.Font.Name = $HF; $f.Font.Size = $SZ; $f.Font.Bold = 1; $f.Font.Color = $INDIGO
 $f.ParagraphFormat.Alignment = 1
 
 # ---------- helpers de escritura ----------
-$script:baseSize = 10
+$script:baseSize = $SZ
 function Type-Rich([string]$text) {
     # **negrita**, *cursiva*, `codigo`
     $parts = [regex]::Split($text, '(\*\*[^*]+\*\*|`[^`]+`|\*[^*\s][^*]*\*)')
@@ -86,7 +89,7 @@ function Type-Rich([string]$text) {
         if ($p -eq '') { continue }
         if ($p.StartsWith('**')) { $sel.Font.Bold = 1; $sel.TypeText($p.Substring(2, $p.Length - 4)); $sel.Font.Bold = 0 }
         elseif ($p.StartsWith('`')) {
-            $sel.Font.Name = $MONO; $sel.Font.Size = [single]($script:baseSize - 1)
+            $sel.Font.Name = $MONO; $sel.Font.Size = [single]$script:baseSize
             $sel.TypeText($p.Substring(1, $p.Length - 2))
             $sel.Font.Name = $BODY; $sel.Font.Size = [single]$script:baseSize
         }
@@ -123,12 +126,12 @@ function Add-Caption([string]$kind, [string]$text, [bool]$keepNext) {
 }
 
 function Add-Table($rows) {
-    $script:baseSize = 8.5
+    $script:baseSize = $SZ
     $nr = $rows.Count; $nc = $rows[0].Count
     New-Para -1
     $rng = $sel.Range
     $t = $doc.Tables.Add($rng, $nr, $nc)
-    $t.Range.Font.Name = $BODY; $t.Range.Font.Size = 8.5
+    $t.Range.Font.Name = $BODY; $t.Range.Font.Size = $SZ
     $t.Range.ParagraphFormat.SpaceAfter = 0; $t.Range.ParagraphFormat.SpaceBefore = 0
     $t.Range.ParagraphFormat.LineSpacingRule = 0
     $t.Range.ParagraphFormat.Alignment = 0
@@ -155,7 +158,7 @@ function Add-Table($rows) {
     # ancho de columnas proporcional al contenido (mas ancho para textos largos)
     $max = @(); for ($c = 0; $c -lt $nc; $c++) { $m = 4; for ($r = 0; $r -lt $nr; $r++) { $l = ($rows[$r][$c] -replace '[*`]', '').Length; if ($l -gt $m) { $m = [Math]::Min($l, 70) } }; $max += $m }
     $sum = ($max | Measure-Object -Sum).Sum
-    $minw = @(); for ($c = 0; $c -lt $nc; $c++) { $lw = 3; for ($r = 0; $r -lt $nr; $r++) { foreach ($wd in ($rows[$r][$c] -replace '[*`]', '') -split '\s+') { if ($wd.Length -gt $lw) { $lw = $wd.Length } } }; $minw += ($lw * 5.9 + 14) }
+    $minw = @(); for ($c = 0; $c -lt $nc; $c++) { $lw = 3; for ($r = 0; $r -lt $nr; $r++) { foreach ($wd in ($rows[$r][$c] -replace '[*`]', '') -split '\s+') { if ($wd.Length -gt $lw) { $lw = $wd.Length } } }; $minw += ($lw * 7.2 + 14) }
     $free = $textWidth - ($minw | Measure-Object -Sum).Sum; if ($free -lt 0) { $free = 0 }
     for ($c = 0; $c -lt $nc; $c++) { $t.Columns.Item($c + 1).Width = $minw[$c] + $free * $max[$c] / $sum }
     $tot = 0; for ($c = 1; $c -le $nc; $c++) { $tot += $t.Columns.Item($c).Width }
@@ -165,7 +168,7 @@ function Add-Table($rows) {
     New-Para -1
     $sel.Font.Reset()
     New-Para -1; $sel.Font.Size = 4; $sel.ParagraphFormat.SpaceAfter = 0; End-Para; $sel.Font.Reset()
-    $script:baseSize = 10
+    $script:baseSize = $SZ
 }
 
 function Add-Code([string[]]$lines) {
@@ -174,12 +177,12 @@ function Add-Code([string[]]$lines) {
     $sel.ParagraphFormat.LeftIndent = 6; $sel.ParagraphFormat.RightIndent = 6
     $sel.ParagraphFormat.LineSpacingRule = 0; $sel.ParagraphFormat.SpaceAfter = 8
     $sel.ParagraphFormat.KeepTogether = -1
-    $sel.Font.Name = $MONO; $sel.Font.Size = 7.5
+    $sel.Font.Name = $MONO; $sel.Font.Size = $SZ
     $sel.TypeText(($lines -join [string][char]11))
     End-Para
     $sel.ParagraphFormat.Shading.BackgroundPatternColor = -16777216
     $sel.ParagraphFormat.LeftIndent = 0; $sel.ParagraphFormat.RightIndent = 0
-    $sel.Font.Name = $BODY; $sel.Font.Size = 10
+    $sel.Font.Name = $BODY; $sel.Font.Size = $SZ
 }
 
 function Add-Note([string]$text) {
@@ -187,15 +190,15 @@ function Add-Note([string]$text) {
     $sel.ParagraphFormat.Shading.BackgroundPatternColor = $NOTEBG
     $sel.ParagraphFormat.LeftIndent = 8; $sel.ParagraphFormat.RightIndent = 8; $sel.ParagraphFormat.SpaceAfter = 10
     $sel.ParagraphFormat.Borders.Item(-2).LineStyle = 1; $sel.ParagraphFormat.Borders.Item(-2).LineWidth = 24; $sel.ParagraphFormat.Borders.Item(-2).Color = $TEAL
-    $script:baseSize = 9
-    $sel.Font.Size = 9
+    $script:baseSize = $SZ
+    $sel.Font.Size = $SZ
     Type-Rich $text
     End-Para
     $sel.ParagraphFormat.Shading.BackgroundPatternColor = -16777216
     $sel.ParagraphFormat.Borders.Item(-2).LineStyle = 0
     $sel.ParagraphFormat.LeftIndent = 0; $sel.ParagraphFormat.RightIndent = 0
-    $sel.Font.Size = 10
-    $script:baseSize = 10
+    $sel.Font.Size = $SZ
+    $script:baseSize = $SZ
 }
 
 # ---------- PORTADA ----------
@@ -266,7 +269,7 @@ $sel.Font.Name = $HF; $sel.Font.Size = 20; $sel.Font.Bold = 1; $sel.Font.Underli
 $sel.TypeText([string][char]0x00CD + 'NDICE'); End-Para
 $sel.Font.Reset()
 $tocRange = $sel.Range
-$toc = $doc.TablesOfContents.Add($tocRange, $true, 1, 1)
+$toc = $doc.TablesOfContents.Add($tocRange, $true, 1, 2)   # apartados (1) y subapartados (2)
 $sel.EndKey(6) | Out-Null
 $sel.InsertBreak(7)
 
