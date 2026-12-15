@@ -2,7 +2,7 @@
 * FILENAME : wifi.c
 *
 * DESCRIPTION : TASK_WIFI. Tarea Wi-Fi en modo punto de acceso
-*               ("STF-P2-LogFlash") ampliada con:
+*               ("ESPEPE") ampliada con:
 *                 - modo estacion (WIFI_USE_STA=1) con reconexion automatica,
 *                 - indicador de enlace wifi_up() que consulta TASK_COMMS para
 *                   saber si hay red (estaciones asociadas en AP / IP en STA).
@@ -65,7 +65,7 @@ static wifi_config_t ap_config = {
         .ssid = WIFI_AP_SSID,
         .password = WIFI_AP_PASS,
         .ssid_len = 0,
-        .channel = WIFI_AP_CHANNEL,
+        .channel = 1,
         .authmode = WIFI_AUTH_WPA2_PSK,
         .max_connection = 2,
         .beacon_interval = 100

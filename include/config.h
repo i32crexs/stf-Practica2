@@ -103,16 +103,11 @@ enum { TMR_OK = 0, TMR_WARNING = 1, TMR_CRITICAL = 2 };
 #ifndef WIFI_USE_STA
 #define WIFI_USE_STA 0
 #endif
-// Nombre, clave y canal propios de esta practica, para no coincidir con las redes
-// de otros ESP32 que haya en el mismo aula (clave WPA2: minimo 8 caracteres).
 #ifndef WIFI_AP_SSID
-#define WIFI_AP_SSID "STF-P2-LogFlash"
+#define WIFI_AP_SSID "ESPEPE"
 #endif
 #ifndef WIFI_AP_PASS
-#define WIFI_AP_PASS "LogFlash-STF2026"
-#endif
-#ifndef WIFI_AP_CHANNEL
-#define WIFI_AP_CHANNEL 6
+#define WIFI_AP_PASS "ESPESPESP"
 #endif
 #ifndef WIFI_SSID
 #define WIFI_SSID   "CAMBIAR_SSID"

@@ -15,7 +15,7 @@
 *       (cualquier estado) --(flash inutilizable o sensores en discrepancia)--> ERROR
 *
 *   Tareas:
-*       TASK_WIFI     (core 0)  AP "STF-P2-LogFlash" o estacion con router
+*       TASK_WIFI     (core 0)  AP "ESPEPE" o estacion con router
 *       TASK_SENSOR   (core 0)  lee los 3 termistores (o los simula)
 *       TASK_VOTADOR  (core 0)  voto mayoritario con mascara y diagnostico
 *       TASK_MONITOR  (core 1)  consola, LED y detector de cambios -> eventos

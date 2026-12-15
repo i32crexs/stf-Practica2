@@ -76,7 +76,7 @@ Para poder probar la lógica sin la placa, el código se separó en un **núcleo
 | `fwd.c` | Portable | Motor de almacenar y reenviar: modos, ventana, ACK, temporizadores |
 | `sensor_model.c` | Portable | Detector de cambios y temperatura simulada |
 | `flash_hal_esp.c` | ESP32 | Implementa el acceso a la flash con `esp_partition` y los metadatos con NVS |
-| `wifi.c` | ESP32 | TASK_WIFI (punto de acceso `STF-P2-LogFlash`) ampliada con el modo estación y el indicador `wifi_up()` |
+| `wifi.c` | ESP32 | TASK_WIFI (punto de acceso `ESPEPE`) ampliada con el modo estación y el indicador `wifi_up()` |
 | `link.c` | ESP32 | Sockets TCP no bloqueantes con keep-alive |
 | `task_sensor.c`, `task_votador.c` | ESP32 | Los tres termistores y el votador TMR (con modo simulado y diagnóstico enviado al monitor) |
 | `task_monitor.c` | ESP32 | Monitor de la práctica 1 ampliado: detector de cambios, eventos hacia el log, consola y LED |
@@ -90,7 +90,7 @@ Para poder probar la lógica sin la placa, el código se separó en un **núcleo
 |---|---|---|
 | `task_sensor.c` | Lectura de tres termistores | Pines en `config.h` y modo simulado (`SENSOR_SIMULATED`) para probar sin sensores |
 | `task_votador.c` | Voto con máscara y diagnóstico cada N periodos | Ya no cambia el estado del sistema salvo en el caso crítico (pasa a ERROR); envía además el valor central y la salud del TMR |
-| `wifi.c` | Punto de acceso `STF-P2-LogFlash` | Se conserva su estructura y se añade el modo estación y el indicador de enlace `wifi_up()` |
+| `wifi.c` | Punto de acceso `ESPEPE` | Se conserva y se añade el modo estación y el indicador de enlace `wifi_up()` |
 | `task_monitor.c` | Conversión a °C y mensajes por consola | Detector de cambios que alimenta el log, estado del enlace y LED |
 | `flashlog`, `fwd`, `protocol`, `crc32`, `link`, `flash_hal_esp`, `task_comms` | No existían | Núcleo de almacenar y reenviar, probado en el PC |
 | `tools/Receiver.java`, `host/` | No existían | Receptor con panel, simulador del dispositivo y pruebas |
@@ -204,14 +204,14 @@ Son estimaciones teóricas: el ciclo de borrado de 100 000 es un valor típico d
 |---|---|
 | Placa | ESP32 DevKit (`esp32dev`, 4 MB de flash) con cable USB |
 | Sensores | Tres termistores NTC 10 kΩ, cada uno con su resistencia fija de 10 kΩ, como en la práctica 1 (opcional: hay entornos simulados) |
-| Red | Modo punto de acceso: el propio ESP32 crea la red `STF-P2-LogFlash` y el PC se une a ella. Modo estación: router Wi-Fi de 2,4 GHz |
+| Red | Modo punto de acceso: el propio ESP32 crea la red `ESPEPE` y el PC se une a ella. Modo estación: router Wi-Fi de 2,4 GHz |
 | Dispositivo receptor | PC en la misma red con JDK 11 o superior |
 
 Conexión de los tres termistores, igual que en la práctica 1 (los pines están en `config.h`): para cada uno, el pin de alimentación del divisor va a una pata del NTC y la otra pata va al nodo conectado al pin ADC; del nodo a masa, la resistencia fija de 10 kΩ. Los pares (ADC, alimentación) son (`GPIO35`, `GPIO15`), (`GPIO26`, `GPIO14`) y (`GPIO25`, `GPIO19`). El LED de estado es el azul de la placa (`GPIO2`).
 
 ## 7.2 Configuración y compilación
 
-Las credenciales no se suben al repositorio: se copia `include/secrets.example.h` a `include/secrets.h` y se rellenan, solo si se usa el modo estación, `WIFI_SSID`, `WIFI_PASS` y `SERVER_IP` (la IP que muestra el receptor al arrancar). En el modo punto de acceso (por defecto) no hace falta nada: el ESP32 crea la red `STF-P2-LogFlash`, el PC se une a ella y el receptor queda normalmente en `192.168.4.2`. El resto de parámetros están en `config.h`. `platformio.ini` define cuatro entornos: `esp32dev` (termistores reales), `esp32dev_sim` (temperatura simulada), `esp32dev_sim_fault` (simulada, con un sensor que se desvía a ratos para probar el aviso del TMR) y `esp32dev_sta_sim` (simulada, con el Wi-Fi como estación).
+Las credenciales no se suben al repositorio: se copia `include/secrets.example.h` a `include/secrets.h` y se rellenan, solo si se usa el modo estación, `WIFI_SSID`, `WIFI_PASS` y `SERVER_IP` (la IP que muestra el receptor al arrancar). En el modo punto de acceso (por defecto) no hace falta nada: el ESP32 crea la red `ESPEPE`, el PC se une a ella y el receptor queda normalmente en `192.168.4.2`. El resto de parámetros están en `config.h`. `platformio.ini` define cuatro entornos: `esp32dev` (termistores reales), `esp32dev_sim` (temperatura simulada), `esp32dev_sim_fault` (simulada, con un sensor que se desvía a ratos para probar el aviso del TMR) y `esp32dev_sta_sim` (simulada, con el Wi-Fi como estación).
 
 ```
 pio run -e esp32dev_sim -t upload

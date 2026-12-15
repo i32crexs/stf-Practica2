@@ -75,7 +75,7 @@
   <!-- wifi task -->
   <rect x="44" y="500" width="220" height="86" rx="10" fill="#fff" stroke="#3c418f" stroke-width="1.8"/>
   <text x="154" y="524" text-anchor="middle" font-size="15" font-weight="700" fill="#3c418f">TASK_WIFI</text>
-  <text x="154" y="544" text-anchor="middle" font-size="12.5" fill="#444">AP propio o estación + router</text>
+  <text x="154" y="544" text-anchor="middle" font-size="12.5" fill="#444">AP "ESPEPE" o estación + router</text>
   <text x="154" y="564" text-anchor="middle" font-size="12.5" fill="#444">indicador de enlace wifi_up()</text>
   <line x1="264" y1="540" x2="400" y2="340" stroke="#7c80b8" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
 

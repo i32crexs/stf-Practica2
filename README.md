@@ -27,7 +27,7 @@ TASK_SENSOR ─rbuf_votador─► TASK_VOTADOR ─rbuf_monitor─► TASK_MONITO
 (3 termistores)            (voto + diagnóstico)         (detecta cambios)           fwd.c  store & forward      dedup + CSV + panel
                                                           ▲                         flashlog.c ─► flash "logstore" + NVS
                                                           └─────rbuf_status─────────┘
-TASK_WIFI: punto de acceso "STF-P2-LogFlash" o estación con router
+TASK_WIFI: punto de acceso "ESPEPE" o estación con router
 ```
 
 ## Estructura del repositorio
@@ -56,12 +56,12 @@ TASK_WIFI: punto de acceso "STF-P2-LogFlash" o estación con router
 
    | Entorno | Sensores | Wi-Fi |
    |---|---|---|
-   | `esp32dev` | 3 termistores reales | punto de acceso `STF-P2-LogFlash` |
-   | `esp32dev_sim` | simulados | punto de acceso `STF-P2-LogFlash` |
-   | `esp32dev_sim_fault` | simulados; el sensor 3 se desvía a ratos (aviso del TMR) | punto de acceso `STF-P2-LogFlash` |
+   | `esp32dev` | 3 termistores reales | punto de acceso `ESPEPE` |
+   | `esp32dev_sim` | simulados | punto de acceso `ESPEPE` |
+   | `esp32dev_sim_fault` | simulados; el sensor 3 se desvía a ratos (aviso del TMR) | punto de acceso `ESPEPE` |
    | `esp32dev_sta_sim` | simulados | estación: copiar `include/secrets.example.h` a `secrets.h` |
 
-   En modo punto de acceso el PC se une a la red `STF-P2-LogFlash` y el receptor suele quedar en `192.168.4.2`.
+   En modo punto de acceso el PC se une a la red `ESPEPE` y el receptor suele quedar en `192.168.4.2`.
 3. Demostración: en el panel, *Cortar enlace* (o apagar el router / sacar al PC del punto de acceso). El
    monitor pasa a `OFFLINE` y muestra `GUARDADO EN FLASH`; al volver el enlace se ve
    `OFFLINE → SYNC → ONLINE` y el receptor muestra los datos *recuperados de la flash* con su hora original.
