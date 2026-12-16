@@ -2,10 +2,30 @@
 
 Sistemas Tolerantes a Fallos · Grado en Ingeniería Informática · Universidad de Córdoba
 
+> **Memoria de la práctica:** [PDF](docs/Memoria%20Pr%C3%A1ctica%202%20-%20Francisco%20Jes%C3%BAs%20G%C3%A1lvez%20Ruz.pdf) ·
+> [Word](docs/Memoria%20Pr%C3%A1ctica%202%20-%20Francisco%20Jes%C3%BAs%20G%C3%A1lvez%20Ruz.docx)
+
 Sistema embebido sobre **ESP32** (ESP-IDF + PlatformIO) que registra los cambios de un TMR de temperatura
 (tres termistores y votador) y los envía por Wi-Fi (TCP) a un dispositivo. Si la comunicación se corta, el
 ESP32 **guarda el log en su memoria flash** y, al restablecerse el enlace, **vuelca todo lo acumulado** al
 receptor, en orden y sin duplicados, sin interrumpir el muestreo.
+
+<p align="center">
+  <img src="docs/fuente/img/montaje_superior.jpg" alt="Montaje real con el ESP32 y los tres termistores" width="46%">
+  <img src="docs/fuente/img/real_6_final.png" alt="Panel del receptor tras la prueba en la placa real" width="50%">
+</p>
+
+## Contenido
+
+1. [Características](#características)
+2. [Arquitectura](#arquitectura)
+3. [Montaje del circuito](#montaje-del-circuito)
+4. [Uso](#uso)
+5. [Pruebas](#pruebas)
+6. [Resultados en la placa real](#resultados-en-la-placa-real)
+7. [Problemas frecuentes](#problemas-frecuentes)
+8. [Estructura del repositorio](#estructura-del-repositorio)
+9. [Protocolo](#protocolo)
 
 ## Características
 
@@ -30,28 +50,35 @@ TASK_SENSOR ─rbuf_votador─► TASK_VOTADOR ─rbuf_monitor─► TASK_MONITO
 TASK_WIFI: punto de acceso "ESPEPE" o estación con router
 ```
 
-## Estructura del repositorio
+## Montaje del circuito
 
-| Ruta | Contenido |
-|---|---|
-| `src/`, `include/` | Firmware ESP-IDF (C). `config.h` agrupa estados, pines, Wi-Fi y mensajes |
-| `src/flashlog.c`, `fwd.c`, `protocol.c`, `crc32.c`, `sensor_model.c` | Núcleo portable, probado en el PC |
-| `src/flash_hal_esp.c`, `link.c`, `wifi.c`, `task_*.c`, `main.c` | Capa de hardware y tareas de FreeRTOS |
-| `partitions.csv`, `sdkconfig.esp32dev` | Tabla de particiones con `logstore` (256 KiB) y flash de 4 MB |
-| `tools/Receiver.java`, `tools/web/` | Receptor TCP y panel web |
-| `host/` | Pruebas unitarias, simulador del dispositivo y escenarios de demostración |
-| `docs/` | Memoria (`.docx`, `.pdf`), diagramas, capturas y evidencias |
+Tres termistores NTC de 10 kΩ, cada uno con una resistencia fija de 10 kΩ. Para cada sensor:
 
-## Requisitos
+```
+GPIO de alimentación ──► NTC 10 kΩ ──┬──► GPIO de lectura (ADC1)
+                                     │
+                                  10 kΩ
+                                     │
+                                    GND
+```
 
-- PlatformIO con `platform = espressif32@6.10.0`, `framework = espidf` (el mismo entorno que la práctica 1).
-- Placa `esp32dev` con 4 MB de flash. Tres termistores NTC 10 kΩ con resistencia fija de 10 kΩ; pines
-  (ADC, alimentación): `35/15`, `26/14`, `25/19` (modificables en `include/config.h`).
-- Un PC con JDK 11 o superior para el receptor.
+| Sensor | Alimentación | Lectura (ADC1) |
+|---|---|---|
+| 1 | `GPIO15` | `GPIO35` |
+| 2 | `GPIO14` | `GPIO34` |
+| 3 | `GPIO19` | `GPIO32` |
+
+Los tres pines de lectura están en el **ADC1**: el ADC2 (por ejemplo `GPIO25` y `GPIO26`) lo comparte el
+controlador Wi-Fi y sus lecturas fallan con la red activa. Los pines se cambian en `include/config.h`.
+El LED de estado es el azul de la placa (`GPIO2`).
 
 ## Uso
 
-1. Receptor: `java tools/Receiver.java` (muestra la IP del equipo; panel en <http://localhost:8080>).
+**Requisitos:** PlatformIO con `platform = espressif32@6.10.0` y `framework = espidf`, una placa `esp32dev`
+con 4 MB de flash y un PC con JDK 11 o superior para el receptor.
+
+1. Receptor: `java tools/Receiver.java` desde la raíz del repositorio (muestra la IP del equipo; panel en
+   <http://localhost:8080>).
 2. Elegir entorno y cargar: `pio run -e <entorno> -t upload` y `pio device monitor`.
 
    | Entorno | Sensores | Wi-Fi |
@@ -80,18 +107,46 @@ bash host/run_demo.sh
 bash host/check_firmware.sh
 ```
 
+## Resultados en la placa real
+
+La lógica y el protocolo se verificaron primero en el PC (56 pruebas y escenarios con TCP real) y todo el
+firmware compila con ESP-IDF 5.5. Después se ejecutó en el ESP32 con los tres termistores: el dispositivo se
+conecta al receptor, pasa por `OFFLINE → SYNC → ONLINE` ante cada corte del enlace y entrega lo guardado en
+su flash en orden, sin duplicados ni huecos por pérdida (71 eventos recibidos, 23 recuperados de la flash,
+0 errores de CRC). Las capturas y el análisis están en el apartado 9.5 de la memoria.
+
+## Problemas frecuentes
+
+| Síntoma | Causa probable y solución |
+|---|---|
+| El ESP32 se une al Wi-Fi pero se queda en `OFFLINE` | El cortafuegos del PC receptor bloquea el puerto TCP 5000 (y el 8080 del panel): crear una regla de entrada que lo permita |
+| El PC no obtiene IP en la red `ESPEPE` | Se asigna por DHCP; si no, configurarla a mano: `192.168.4.2`, máscara `255.255.255.0`, puerta de enlace `192.168.4.1` |
+| `localhost:8080` no carga | Ejecutar `java tools/Receiver.java` desde la raíz del repositorio (JDK 11 o superior) |
+| La placa se reinicia al leer los sensores | Usar pines del ADC1 para los termistores (ver [Montaje](#montaje-del-circuito)) |
+
+## Estructura del repositorio
+
+| Ruta | Contenido |
+|---|---|
+| `src/`, `include/` | Firmware ESP-IDF (C). `config.h` agrupa estados, pines, Wi-Fi y mensajes |
+| `src/flashlog.c`, `fwd.c`, `protocol.c`, `crc32.c`, `sensor_model.c` | Núcleo portable, probado en el PC |
+| `src/flash_hal_esp.c`, `link.c`, `wifi.c`, `task_*.c`, `main.c` | Capa de hardware y tareas de FreeRTOS |
+| `partitions.csv`, `sdkconfig.esp32dev` | Tabla de particiones con `logstore` (256 KiB) y flash de 4 MB |
+| `tools/Receiver.java`, `tools/web/` | Receptor TCP y panel web |
+| `host/` | Pruebas unitarias, simulador del dispositivo y escenarios de demostración |
+| `docs/` | Memoria de la práctica (`.pdf` y `.docx`) |
+| `docs/evidence/` | Logs y capturas de los escenarios simulados (A y B) |
+| `docs/fuente/` | Fuentes de la memoria: texto, imágenes, diagramas, fuentes tipográficas y script de generación |
+
+La memoria se regenera con `powershell -ExecutionPolicy Bypass -File docs\fuente\build_memoria.ps1` (requiere Word).
+
 ## Protocolo
 
 `LOG,seq,boot,ts_ms,tipo,src,valor,aux*CRC32` ↔ `ACK,seq` · `HELLO` ↔ `READY` · `PING` ↔ `PONG`.
 Tipos de evento: 1 `BOOT`, 2 `TEMP`, 3 `STATE`, 4 `OVERFLOW`, 5 `FALLO`. Descripción completa en
 `include/protocol.h` y en la memoria.
 
-## Estado de la verificación
+## Autores y base
 
-La lógica y el protocolo están verificados en el PC (56 pruebas y escenarios con TCP real) y todo el
-firmware compila con ESP-IDF 5.5 en tres variantes. La prueba en la placa real está pendiente
-(apartado 9.5 de la memoria).
-
-## Base
-
+Francisco Jesús Gálvez Ruz y Sergio ([i32crexs](https://github.com/i32crexs)).
 `system.h` y `system.c`: Dr. Fernando León, Universidad de Córdoba (GPL v3).

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Convierte los SVG de docs/diagrams en PNG (Chrome headless) en docs/img
+# Convierte los SVG de docs/fuente/diagrams en PNG (Chrome headless) en docs/fuente/img
 CHROME="/c/Program Files/Google/Chrome/Application/chrome.exe"
 D="$(cd "$(dirname "$0")" && pwd)"
 PROFILE="${TMPDIR:-/tmp}/stf_chrome_diag"

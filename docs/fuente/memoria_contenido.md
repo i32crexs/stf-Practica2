@@ -209,6 +209,12 @@ Son estimaciones teóricas: el ciclo de borrado de 100 000 es un valor típico d
 
 Conexión de los tres termistores (los pines están en `config.h`): para cada uno, el pin de alimentación del divisor va a una pata del NTC y la otra pata va al nodo conectado al pin ADC; del nodo a masa, la resistencia fija de 10 kΩ. Los pares (ADC, alimentación) son (`GPIO35`, `GPIO15`), (`GPIO34`, `GPIO14`) y (`GPIO32`, `GPIO19`). Los tres pines de lectura pertenecen al ADC1: el ADC2 (por ejemplo `GPIO25` y `GPIO26`) lo comparte el controlador Wi-Fi del ESP32 y sus lecturas fallan con la red activa. El LED de estado es el azul de la placa (`GPIO2`).
 
+@img img/montaje_lateral.jpg 11.5
+@cap Montaje real, vista lateral: ESP32 DevKit sobre dos minibreadboards, con los tres termistores NTC y sus resistencias.
+
+@img img/montaje_superior.jpg 11.5
+@cap Montaje real, vista superior: el LED azul es el de estado (`GPIO2`) y el rojo indica que la placa está alimentada por el cable USB.
+
 ## 7.2 Configuración y compilación
 
 Las credenciales no se suben al repositorio: se copia `include/secrets.example.h` a `include/secrets.h` y se rellenan, solo si se usa el modo estación, `WIFI_SSID`, `WIFI_PASS` y `SERVER_IP` (la IP que muestra el receptor al arrancar). En el modo punto de acceso (por defecto) no hace falta nada: el ESP32 crea la red `ESPEPE`, el PC se une a ella y el receptor queda normalmente en `192.168.4.2`. El resto de parámetros están en `config.h`. `platformio.ini` define cuatro entornos: `esp32dev` (termistores reales), `esp32dev_sim` (temperatura simulada), `esp32dev_sim_fault` (simulada, con un sensor que se desvía a ratos para probar el aviso del TMR) y `esp32dev_sta_sim` (simulada, con el Wi-Fi como estación).
@@ -264,14 +270,14 @@ El dispositivo receptor es el programa `tools/Receiver.java`, que se ejecuta con
 
 Además sirve un **panel web** en `http://localhost:8080` con el estado del enlace, contadores (recibidos, recuperados de la flash, duplicados descartados y huecos por pérdida), una gráfica de temperatura por hora real con los periodos sin enlace sombreados y la tabla de los últimos eventos. Los puntos magenta son datos recuperados de la flash del ESP32.
 
-@img evidence/dash_A1_online.png 15
-@cap Panel del receptor con el dispositivo en ONLINE.
+@img img/real_1_conectado.png 16
+@cap Panel del receptor con el ESP32 real conectado (`esp32-stf`, estado CONECTADO) y los primeros registros recuperados de su flash.
 
 El panel incluye **inyección de fallos** para las demostraciones: *Cortar enlace* cierra la conexión y rechaza las reconexiones durante N segundos (equivale a que se caiga el router) y *Silenciar* mantiene la conexión pero deja de contestar (enlace half-open), de modo que el ESP32 debe detectarlo por el tiempo de espera del ACK.
 
 # Apartado 9. Pruebas y resultados
 
-> **Alcance de las pruebas.** Con los medios disponibles se ha verificado la lógica en el PC y la compilación del firmware, pero **no se ha ejecutado todavía en la placa ESP32 real**. El núcleo (`flashlog`, `fwd`, `protocol`, `crc32`, `sensor_model`) es el mismo código en el PC y en el ESP32; lo que no se ha podido ejercitar es la capa de hardware (Wi-Fi, lwIP, `esp_partition`, NVS) ni las tareas del TMR (sensores, votador), que solo se han compilado. El apartado 9.5 detalla las pruebas pendientes en la placa.
+> **Alcance de las pruebas.** La lógica se ha verificado primero en el PC, con el mismo núcleo (`flashlog`, `fwd`, `protocol`, `crc32`, `sensor_model`) que ejecuta el ESP32 (apartados 9.1, 9.3 y 9.4); el firmware completo se ha compilado con la toolchain de ESP-IDF (9.2) y, por último, el sistema se ha ejecutado en la **placa ESP32 real** con los tres termistores y el receptor en el PC (9.5).
 
 ## 9.1 Pruebas unitarias del núcleo (PC)
 
@@ -298,7 +304,7 @@ Se ejecutan 56 comprobaciones con una flash simulada con inyección de fallos (c
 
 ## 9.2 Compilación del firmware
 
-Como no había PlatformIO instalado, todos los ficheros del firmware se compilaron con la toolchain `xtensa-esp-elf-gcc` 14.2 y las cabeceras de ESP-IDF 5.5 que instala el Arduino IDE, con `-Wall -Wextra`. Los 16 ficheros (incluido el `task_comprobador.c` de la práctica 1) compilan sin errores en tres variantes (termistores reales con AP, simulado con AP y simulado con estación); el único aviso es una deprecación de `ADC_ATTEN_DB_11` en `therm.c`, fichero de la práctica 1 que se mantiene sin cambios. Esta comprobación valida el uso de las APIs, pero no sustituye al enlazado con `pio run`.
+Como no había PlatformIO instalado, todos los ficheros del firmware se compilaron con la toolchain `xtensa-esp-elf-gcc` 14.2 y las cabeceras de ESP-IDF 5.5 que instala el Arduino IDE, con `-Wall -Wextra`. Los 16 ficheros (incluido el `task_comprobador.c` de la práctica 1) compilan sin errores en tres variantes (termistores reales con AP, simulado con AP y simulado con estación); el único aviso es una deprecación de `ADC_ATTEN_DB_11` en `therm.c`, fichero de la práctica 1 que se mantiene sin cambios. Esta comprobación valida el uso de las APIs; después el firmware se grabó en la placa y se probó en funcionamiento (apartado 9.5).
 
 @img img/cap_compilacion.png 13
 @cap Compilación de los 16 ficheros del firmware fusionado (variante simulada con demo de fallo).
@@ -315,7 +321,7 @@ Desde el panel se pulsa *Cortar enlace 25 s*. El dispositivo detecta la caída, 
 @img img/cap_A_dispositivo_corte.png 14.5
 @cap El enlace cae: los cambios se guardan en la flash y los reintentos se espacian 1, 2 y 4 s.
 
-@img evidence/dash_A2_offline.png 15
+@img ../evidence/dash_A2_offline.png 15
 @cap Panel durante el corte: dispositivo desconectado y banda de enlace perdido.
 
 Al restablecerse el enlace, el dispositivo envía `HELLO` con 16 registros pendientes, pasa a SYNC y vuelca la flash; al quedar vacía pasa a ONLINE:
@@ -323,7 +329,7 @@ Al restablecerse el enlace, el dispositivo envía `HELLO` con 16 registros pendi
 @img img/cap_A_dispositivo_sync.png 12
 @cap Enlace recuperado: OFFLINE, SYNC y ONLINE.
 
-@img evidence/dash_A3_recuperado.png 15
+@img ../evidence/dash_A3_recuperado.png 15
 @cap Panel tras la recuperación: 14 eventos recuperados de la flash (puntos magenta) con su hora original.
 
 @img img/cap_A_receptor.png 15
@@ -331,7 +337,7 @@ Al restablecerse el enlace, el dispositivo envía `HELLO` con 16 registros pendi
 
 Después se pulsa *Silenciar 12 s*. El receptor sigue conectado pero no contesta; el dispositivo lo detecta por el silencio, vuelca a flash lo pendiente y, al volver a contestar el receptor, sincroniza de nuevo.
 
-@img evidence/dash_A4_final.png 15
+@img ../evidence/dash_A4_final.png 15
 @cap Panel al final del escenario: dos periodos sin enlace y el log completo.
 
 @tabcap Resultados del escenario A.
@@ -357,30 +363,57 @@ Con el receptor apagado, el dispositivo acumula 16 registros en la flash y se si
 @img img/cap_B_receptor.png 15
 @cap El receptor recibe los registros del arranque anterior y después los nuevos.
 
-@img evidence/dash_B_tras_reinicio.png 15
+@img ../evidence/dash_B_tras_reinicio.png 15
 @cap Panel tras el reinicio. Los datos de antes del corte se dibujan juntos porque el reloj de aquel arranque ya no se conoce. El dispositivo simulado había terminado su ejecución de 25 s.
 
 El salto de numeración (de la 16 a la 65) es el esperado por la reserva de bloques de 64 y el receptor lo clasifica como salto por reinicio, no como pérdida.
 
-## 9.5 Pruebas pendientes en la placa real
+## 9.5 Pruebas en la placa real
 
-@tabcap Pruebas a realizar con el ESP32.
-| Prueba | Procedimiento | Resultado esperado |
-|---|---|---|
-| Compilación y carga | `pio run -e esp32dev_sim -t upload` | Compila y arranca; el monitor muestra la partición `logstore` |
-| Conexión Wi-Fi y TCP | Receptor en marcha, `secrets.h` configurado | READY, paso a SYNC y luego ONLINE; LED fijo |
-| Router apagado | Apagar el router 1 minuto | OFFLINE, `GUARDADO EN FLASH`; al volver, SYNC y ONLINE sin huecos |
-| Receptor cerrado | Cerrar el receptor y reabrirlo | Mismo comportamiento y reintentos espaciados |
-| Corte de alimentación | Desenchufar en OFFLINE y reconectar | Se recuperan los pendientes y se entregan |
-| Termistor real | Entorno `esp32dev`, calentar el sensor | Eventos al variar 0,50 °C o más |
+Por último, el firmware se grabó en el ESP32 DevKit del montaje del apartado 7.1, con los tres termistores reales, y se ejecutó contra el receptor del PC, que se unió a la red `ESPEPE` creada por la propia placa. Las capturas de este apartado son del panel del receptor durante esa prueba.
+
+**Incidencia durante la puesta en marcha.** Al principio el ESP32 se unía al Wi-Fi pero se quedaba en OFFLINE: el cortafuegos de Windows del PC receptor rechazaba las conexiones entrantes al puerto 5000. El sistema se comportó como está diseñado: siguió midiendo y guardó los cambios de los primeros arranques en la flash, sin perder nada. Al permitir el puerto, el ESP32 completó el `HELLO` / `READY`, pasó a SYNC y entregó todo lo acumulado, como muestra la tabla de eventos:
+
+@img img/real_2_tabla_eventos.png 10
+@cap Eventos recibidos al establecerse el enlace: los registros de los arranques 1 a 4 llegan en orden y marcados como recuperados de la flash. Debajo, los saltos de numeración por reinicio, que el receptor no cuenta como pérdidas.
+
+A continuación se provocaron varios cortes del enlace. En el primero, el ESP32 pasa a OFFLINE a las 13:46:05, guarda los cambios en la flash y, al volver el receptor, sincroniza y vuelve a ONLINE a las 13:46:20:
+
+@img img/real_3_primer_corte.png 13
+@cap Primer corte del enlace (banda roja) y vuelta a ONLINE.
+
+Con más cortes, la gráfica muestra los periodos sin enlace sombreados y los datos que llegaron directamente (verde):
+
+@img img/real_4_varios_cortes.png 13
+@cap Dos cortes del enlace; el log queda completo y ordenado.
+
+Durante un corte, los eventos generados llegan después con un retraso de entre 4,6 y 17,5 s, marcados como recuperados de la flash y con su hora original. Entre ellos están los avisos del TMR (`sensor 1 discrepante`, `sensor 2 discrepante`), que prueban que el votador trabaja con sensores reales:
+
+@img img/real_5_recuperacion.png 13
+@cap Recuperación tras un corte: eventos recuperados de la flash, seguidos de OFFLINE → SYNC → ONLINE.
+
+Al final de la prueba el ESP32 también se reinició (arranque nº 5) y la numeración continuó sin pérdidas:
+
+@img img/real_6_final.png 13
+@cap Estado final del panel: 71 eventos recibidos, 23 de ellos recuperados de la flash, sin errores de CRC, duplicados ni huecos por pérdida.
+
+@tabcap Resumen de la prueba en la placa real.
+| Comprobación | Resultado observado |
+|---|---|
+| Conexión Wi-Fi y TCP con el receptor | Dispositivo `esp32-stf` conectado; `HELLO` / `READY` y paso OFFLINE, SYNC y ONLINE |
+| Entrega de lo guardado antes de tener enlace | Registros de los 4 primeros arranques recibidos en orden, marcados como recuperados de la flash |
+| Cortes del enlace | OFFLINE con guardado en flash; al volver, SYNC y ONLINE con los eventos recibidos con su hora original |
+| Reinicio del ESP32 | Arranque nº 5 y numeración continuada, sin huecos por pérdida |
+| Sensores reales y TMR | Temperaturas medidas y eventos `FALLO` de sensor discrepante registrados y entregados |
+| Integridad al final | 71 eventos, 23 recuperados, 0 tramas con CRC erróneo, 0 duplicados, 0 huecos por pérdida |
 
 # Apartado 10. Conclusiones y trabajo futuro
 
 Se ha diseñado e implementado un sistema que cumple el objetivo planteado: registra cambios y los envía por Wi-Fi; ante una caída guarda el log en la flash; y al restablecerse el enlace lo vuelca completo, en orden y sin duplicados, sin interrumpir el muestreo. Se han aplicado técnicas de la asignatura (detección por tiempos de espera, redundancia temporal y de información, degradación controlada y recuperación con puntos de control) y se ha reutilizado la infraestructura de la práctica 1 (`system.h`, tareas, buffers y termistor).
 
-Las pruebas en el PC con el mismo núcleo que ejecuta el ESP32 muestran el comportamiento previsto ante corte de enlace, enlace mudo, trama corrupta, ACK perdido, reinicio y corte de alimentación a mitad de escritura.
+Las pruebas en el PC con el mismo núcleo que ejecuta el ESP32 muestran el comportamiento previsto ante corte de enlace, enlace mudo, trama corrupta, ACK perdido, reinicio y corte de alimentación a mitad de escritura. La prueba en la placa real (apartado 9.5) confirma el comportamiento con el hardware: el ESP32 guarda en su flash mientras no hay enlace y, al restablecerse, entrega todo en orden y sin duplicados.
 
-**Limitaciones.** (1) No se ha ejecutado todavía en la placa real (apartado 9.5). (2) La comunicación no está cifrada ni autenticada: la transferencia sobre TCP en claro es suficiente para el alcance académico, pero en un entorno real convendría TLS. (3) Los tiempos son estimaciones de diseño y deberían medirse en la placa. (4) El receptor admite varios dispositivos, pero el panel muestra el primero.
+**Limitaciones.** (1) La prueba en la placa real se hizo con un único ESP32 y durante unos minutos: no se ha probado un funcionamiento prolongado ni el llenado completo de la flash (esto último sí se prueba en el PC). (2) La comunicación no está cifrada ni autenticada: la transferencia sobre TCP en claro es suficiente para el alcance académico, pero en un entorno real convendría TLS. (3) Los tiempos son estimaciones de diseño; en la placa solo se han observado, no medido de forma sistemática. (4) El receptor admite varios dispositivos, pero el panel muestra el primero.
 
 **Trabajo futuro.** Sincronizar el reloj con SNTP para tener hora absoluta en el ESP32, comprimir lotes en la fase SYNC, cifrar con TLS, medir latencias y consumo, y registrar en el log también las tres lecturas crudas del TMR para poder reconstruir el diagnóstico.
 

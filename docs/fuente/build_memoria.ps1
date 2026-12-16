@@ -2,10 +2,11 @@
 # con el estilo de la plantilla de Proyectos (Merriweather, portada EPSC, indice con puntos).
 # Este fichero es ASCII a proposito: todo el texto en espanol vive en memoria_contenido.md (UTF-8).
 #
-# Uso: powershell -ExecutionPolicy Bypass -File docs\build_memoria.ps1
+# Uso: powershell -ExecutionPolicy Bypass -File docs\fuente\build_memoria.ps1
+# Por defecto escribe la memoria final (docx + pdf) en la carpeta docs\.
 param(
     [string]$Content = "$PSScriptRoot\memoria_contenido.md",
-    [string]$OutBase = "$PSScriptRoot\Memoria_Practica2_STF",
+    [string]$OutBase = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\Memoria Pr$([char]0xE1)ctica 2 - Francisco Jes$([char]0xFA)s G$([char]0xE1)lvez Ruz")),
     [switch]$InlineCover      # portada con imagenes en linea (para importar en Google Docs)
 )
 $ErrorActionPreference = 'Stop'

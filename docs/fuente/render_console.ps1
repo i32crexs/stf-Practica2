@@ -50,7 +50,7 @@ $lh = [Math]::Ceiling($font.Size * 1.32)
 
 $maxLen = 60
 foreach ($l in $lines) { if ($l.Length -gt $maxLen) { $maxLen = $l.Length } }
-$padX = 16; $titleH = 34; $padY = 12
+$padX = 16; $titleH = 0; $padY = 12      # sin barra de titulo: la captura es solo el texto de consola
 $W = [int]($padX * 2 + $cw * $maxLen)
 $H = [int]($titleH + $padY * 2 + $lh * $lines.Count)
 
@@ -59,18 +59,6 @@ $g = [System.Drawing.Graphics]::FromImage($bmp)
 $g.SmoothingMode = 'AntiAlias'
 $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::ClearTypeGridFit
 $g.Clear([System.Drawing.ColorTranslator]::FromHtml('#0c0c0c'))
-
-# barra de titulo
-$bar = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#2b2b2b'))
-$g.FillRectangle($bar, 0, 0, $W, $titleH)
-foreach ($k in 0..2) {
-    $col = @('#ff5f56', '#ffbd2e', '#27c93f')[$k]
-    $b = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml($col))
-    $g.FillEllipse($b, 14 + $k * 20, 11, 12, 12)
-}
-$tf = New-Object System.Drawing.Font("Segoe UI", 12, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
-$tb = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#d0d0d0'))
-$g.DrawString($Title, $tf, $tb, 90, 9)
 
 # texto
 $y = $titleH + $padY
