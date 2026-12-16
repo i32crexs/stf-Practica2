@@ -6,7 +6,7 @@
 # Por defecto escribe la memoria final (docx + pdf) en la carpeta docs\.
 param(
     [string]$Content = "$PSScriptRoot\memoria_contenido.md",
-    [string]$OutBase = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\Memoria Pr$([char]0xE1)ctica 2 - Francisco Jes$([char]0xFA)s G$([char]0xE1)lvez Ruz")),
+    [string]$OutBase = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\Memoria Pr$([char]0xE1)ctica 2 - STF")),
     [switch]$InlineCover      # portada con imagenes en linea (para importar en Google Docs)
 )
 $ErrorActionPreference = 'Stop'
@@ -229,12 +229,14 @@ if ($InlineCover) {
     # Portada para Google Docs: no admite imagenes "detras del texto", asi que van en linea.
     Add-InlinePic 'cover_triangulos_sup.png' 8 2 0
     Cover-Text 'Sistemas Tolerantes a Fallos' 23 $true $TEAL 0 6 14
-    Cover-Text ('Trabajo libre: registro de cambios por Wi-Fi con respaldo en flash en un ESP32') 20 $false $INDIGO 0 6 22
+    Cover-Text ('Registro de cambios por Wi-Fi con respaldo en flash en un ESP32') 20 $false $INDIGO 0 6 22
     Cover-Text ('Grado en Ingenier' + $ic + 'a Inform' + $ac + 'tica') 20 $false $TEAL 1 10 14
     Cover-Text ('Pr' + $ac + 'ctica 2') 28 $true $INDIGO 1 6 18
     Add-InlinePic 'cover_epsc.png' 12.5 1 10
     Cover-Text 'Autor:' 13 $true $INDIGO 1 0 6
-    Cover-Text ('Francisco Jes' + $ue + 's G' + $ac + 'lvez Ruz') 13 $false $INDIGO 1 0 6
+    Cover-Text ('Francisco Jes' + $ue + 's G' + $ac + 'lvez Ruz') 13 $false $INDIGO 1 0 2
+    Cover-Text 'Sergio Cruz Exposito' 13 $false $INDIGO 1 0 2
+    Cover-Text 'Manuel Paniagua Toro' 13 $false $INDIGO 1 0 6
     New-Para -1
     $t = $doc.Tables.Add($sel.Range, 1, 2)
     $t.Borders.Enable = 0
@@ -251,11 +253,13 @@ if ($InlineCover) {
 }
 else {
 Cover-Text 'Sistemas Tolerantes a Fallos' 23 $true $TEAL 0 56 18
-Cover-Text ('Trabajo libre: registro de cambios por Wi-Fi con respaldo en flash en un ESP32') 20 $false $INDIGO 0 12 30
+Cover-Text ('Registro de cambios por Wi-Fi con respaldo en flash en un ESP32') 20 $false $INDIGO 0 12 30
 Cover-Text ('Grado en Ingenier' + $ic + 'a Inform' + $ac + 'tica') 20 $false $TEAL 1 20 18
 Cover-Text ('Pr' + $ac + 'ctica 2') 28 $true $INDIGO 1 12 165
 Cover-Text 'Autor:' 13 $true $INDIGO 1 0 8
-Cover-Text ('Francisco Jes' + $ue + 's G' + $ac + 'lvez Ruz') 13 $false $INDIGO 1 0 8
+Cover-Text ('Francisco Jes' + $ue + 's G' + $ac + 'lvez Ruz') 13 $false $INDIGO 1 0 2
+Cover-Text 'Sergio Cruz Exposito' 13 $false $INDIGO 1 0 2
+Cover-Text 'Manuel Paniagua Toro' 13 $false $INDIGO 1 0 8
 Add-CoverShape 'cover_triangulos_sup.png' 8.48 -0.06 13.16 6.24
 Add-CoverShape 'cover_epsc.png' 4.14 13.9 14.32 4.31
 Add-CoverShape 'cover_uco.png' 15.89 24.25 3.95 2.28

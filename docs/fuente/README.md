@@ -1,6 +1,6 @@
 # Fuentes de la memoria
 
-Todo lo necesario para regenerar la memoria de la práctica (`../Memoria Práctica 2 - ….pdf` y `.docx`).
+Todo lo necesario para regenerar la memoria de la práctica (`../Memoria Práctica 2 - STF.pdf` y `.docx`).
 
 | Elemento | Contenido |
 |---|---|
@@ -16,3 +16,5 @@ Para regenerar la memoria (requiere Microsoft Word, escribe en `docs/`):
 ```powershell
 powershell -ExecutionPolicy Bypass -File docs\fuente\build_memoria.ps1
 ```
+
+> La memoria entregada (`Memoria Práctica 2 - STF`) parte del documento compartido del grupo, con los tres autores en la portada, al que se añadieron las capturas y fotos de la prueba en la placa real. Este directorio conserva el texto y las imágenes de origen y un script que genera una versión equivalente.

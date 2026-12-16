@@ -2,8 +2,8 @@
 
 Sistemas Tolerantes a Fallos · Grado en Ingeniería Informática · Universidad de Córdoba
 
-> **Memoria de la práctica:** [PDF](docs/Memoria%20Pr%C3%A1ctica%202%20-%20Francisco%20Jes%C3%BAs%20G%C3%A1lvez%20Ruz.pdf) ·
-> [Word](docs/Memoria%20Pr%C3%A1ctica%202%20-%20Francisco%20Jes%C3%BAs%20G%C3%A1lvez%20Ruz.docx)
+> **Memoria de la práctica:** [PDF](docs/Memoria%20Pr%C3%A1ctica%202%20-%20STF.pdf) ·
+> [Word](docs/Memoria%20Pr%C3%A1ctica%202%20-%20STF.docx)
 
 Sistema embebido sobre **ESP32** (ESP-IDF + PlatformIO) que registra los cambios de un TMR de temperatura
 (tres termistores y votador) y los envía por Wi-Fi (TCP) a un dispositivo. Si la comunicación se corta, el
@@ -148,5 +148,5 @@ Tipos de evento: 1 `BOOT`, 2 `TEMP`, 3 `STATE`, 4 `OVERFLOW`, 5 `FALLO`. Descrip
 
 ## Autores y base
 
-Francisco Jesús Gálvez Ruz y Sergio ([i32crexs](https://github.com/i32crexs)).
+Francisco Jesús Gálvez Ruz, Sergio Cruz Exposito ([i32crexs](https://github.com/i32crexs)) y Manuel Paniagua Toro.
 `system.h` y `system.c`: Dr. Fernando León, Universidad de Córdoba (GPL v3).
