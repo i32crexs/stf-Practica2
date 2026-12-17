@@ -9,6 +9,9 @@
 #include "protocol.h"
 #include "crc32.h"
 
+/* Construye la trama final: "<payload>*<CRC32 en 8 digitos hex>\n".
+ * Devuelve la longitud escrita, o -1 si no cabe en el buffer de salida. El CRC
+ * detecta tramas alteradas en el camino (deteccion de errores por redundancia). */
 static int frame(char *out, size_t max, const char *payload)
 {
     uint32_t c = crc32_calc(payload, strlen(payload));
@@ -16,6 +19,7 @@ static int frame(char *out, size_t max, const char *payload)
     return (n < 0 || (size_t)n >= max) ? -1 : n;
 }
 
+/* Trama LOG: un registro del log (evento) listo para enviarlo al receptor. */
 int proto_encode_log(char *out, size_t max, const log_record_t *r)
 {
     char p[120];
@@ -25,6 +29,9 @@ int proto_encode_log(char *out, size_t max, const log_record_t *r)
     return frame(out, max, p);
 }
 
+/* Trama HELLO: saludo al conectar. Dice quien es el dispositivo, cuantos
+ * registros tiene pendientes en la flash y cual sera su proxima secuencia; el
+ * receptor contesta con READY indicando que es lo ultimo que tiene guardado. */
 int proto_encode_hello(char *out, size_t max, const char *id, uint32_t boot,
                        uint32_t uptime_ms, uint32_t next_seq, uint32_t pending)
 {
@@ -35,6 +42,7 @@ int proto_encode_hello(char *out, size_t max, const char *id, uint32_t boot,
     return frame(out, max, p);
 }
 
+/* Trama generica de una etiqueta y un numero: PING, PONG, ACK, NAK o READY. */
 int proto_encode_u32(char *out, size_t max, const char *tag, uint32_t value)
 {
     char p[40];
@@ -42,6 +50,10 @@ int proto_encode_u32(char *out, size_t max, const char *tag, uint32_t value)
     return frame(out, max, p);
 }
 
+/* Valida y descompone una linea recibida. Pasos: (1) quita el salto de linea,
+ * (2) separa el CRC tras el ultimo '*', (3) recalcula el CRC del texto y lo
+ * compara (-2 si no coincide: trama danada, el receptor pedira reenvio con NAK),
+ * (4) trocea los campos por comas y (5) identifica el tipo de mensaje. */
 int proto_parse(const char *line, proto_msg_t *m)
 {
     char buf[160];
@@ -89,6 +101,7 @@ int proto_parse(const char *line, proto_msg_t *m)
         tok = comma ? comma + 1 : NULL;
     }
 
+    /* identifica el tipo de mensaje por su etiqueta */
     if      (!strcmp(tag, "HELLO")) m->type = P_HELLO;
     else if (!strcmp(tag, "LOG"))   m->type = P_LOG;
     else if (!strcmp(tag, "READY")) m->type = P_READY;

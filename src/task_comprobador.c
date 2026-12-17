@@ -1,3 +1,12 @@
+/******************************************************************************
+* FILENAME : task_comprobador.c
+*
+* DESCRIPTION :
+*   Tarea COMPROBADOR (heredada de la practica 1): recibe las temperaturas T1 y T2,
+*   calcula su desviacion relativa y la envia al monitor.
+*
+* Sistemas Tolerantes a Fallos - Universidad de Cordoba
+******************************************************************************/
 // libc
 #include <stdio.h>
 #include <string.h>

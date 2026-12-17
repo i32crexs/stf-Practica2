@@ -2,6 +2,10 @@
 #include <string.h>
 #include "hal_file.h"
 
+/* HAL de flash en el PC: implementa las operaciones de flash_hal_t sobre una imagen en RAM
+ * (y un fichero), con la semantica de una NOR y con inyeccion de fallos para las pruebas. */
+
+/* Lectura: copia 'len' bytes desde la imagen; falla si se sale de la region. */
 static int h_read(void *ctx, uint32_t off, void *buf, uint32_t len)
 {
     hal_file_t *h = (hal_file_t *)ctx;
@@ -10,6 +14,9 @@ static int h_read(void *ctx, uint32_t off, void *buf, uint32_t len)
     return 0;
 }
 
+/* Escritura tipo NOR: cada bit solo puede pasar de 1 a 0 (AND con lo que ya habia).
+ * Si 'tear_after' llega a 0 simula un corte de luz a mitad de escritura: deja el hueco
+ * a medias y el dispositivo queda 'muerto' hasta que se reinicie. */
 static int h_write(void *ctx, uint32_t off, const void *buf, uint32_t len)
 {
     hal_file_t *h = (hal_file_t *)ctx;
@@ -34,6 +41,7 @@ static int h_write(void *ctx, uint32_t off, const void *buf, uint32_t len)
     return 0;
 }
 
+/* Borrado por sectores completos: deja todos los bytes a 0xFF (unica forma de volver a 1). */
 static int h_erase(void *ctx, uint32_t off, uint32_t len)
 {
     hal_file_t *h = (hal_file_t *)ctx;
@@ -44,6 +52,7 @@ static int h_erase(void *ctx, uint32_t off, uint32_t len)
     return 0;
 }
 
+/* Metadatos (NVS simulada): se leen del fichero '<flash>.meta' si existe. */
 static int h_meta_load(void *ctx, fl_meta_t *m)
 {
     hal_file_t *h = (hal_file_t *)ctx;
@@ -61,6 +70,7 @@ static int h_meta_load(void *ctx, fl_meta_t *m)
     return 0;
 }
 
+/* Guarda los metadatos en memoria y en el fichero '.meta' (falla si no hay energia). */
 static int h_meta_store(void *ctx, const fl_meta_t *m)
 {
     hal_file_t *h = (hal_file_t *)ctx;
@@ -76,6 +86,8 @@ static int h_meta_store(void *ctx, const fl_meta_t *m)
     return 0;
 }
 
+/* Crea la flash simulada: todo a 0xFF, o cargada del fichero 'path' si ya existe
+ * (asi se reproduce un reinicio conservando el contenido). */
 int hal_file_open(hal_file_t *h, const char *path, uint32_t size, uint32_t sector)
 {
     memset(h, 0, sizeof(*h));
@@ -101,6 +113,7 @@ int hal_file_open(hal_file_t *h, const char *path, uint32_t size, uint32_t secto
     return 0;
 }
 
+/* Vuelca la imagen al fichero tras cada escritura o borrado, para que sobreviva a un 'apagon'. */
 void hal_file_sync(hal_file_t *h)
 {
     if (!h->path[0]) return;
@@ -110,6 +123,7 @@ void hal_file_sync(hal_file_t *h)
     fclose(f);
 }
 
+/* Cierra la flash simulada: sincroniza con el fichero y libera la memoria. */
 void hal_file_close(hal_file_t *h)
 {
     hal_file_sync(h);
@@ -117,6 +131,7 @@ void hal_file_close(hal_file_t *h)
     h->mem = NULL;
 }
 
+/* Devuelve la estructura flash_hal_t que el nucleo (flashlog.c) usa para acceder a esta flash. */
 flash_hal_t hal_file_make(hal_file_t *h)
 {
     flash_hal_t hal;

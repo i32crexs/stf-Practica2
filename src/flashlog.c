@@ -9,8 +9,11 @@
 #include "flashlog.h"
 #include "crc32.h"
 
+/* Estado de un hueco (slot) de 32 bytes del anillo, segun lo que contiene. */
 typedef enum { SLOT_EMPTY, SLOT_VALID, SLOT_CORRUPT, SLOT_IOERR } slot_state_t;
 
+/* CRC-32 del registro: cubre todo salvo el propio campo crc (los ultimos 4 bytes).
+ * Es la defensa contra escrituras interrumpidas por un corte de luz y contra bit-rot. */
 static uint32_t rec_crc(const log_record_t *r)
 {
     return crc32_calc(r, FL_REC_SIZE - 4u);
@@ -37,11 +40,15 @@ static slot_state_t read_slot(flashlog_t *fl, uint32_t slot, log_record_t *r)
     return SLOT_CORRUPT;
 }
 
+/* Siguiente hueco del anillo (vuelve al primero al llegar al final). */
 static uint32_t next_slot(const flashlog_t *fl, uint32_t s)
 {
     return (s + 1u) % fl->nslots;
 }
 
+/* Guarda los metadatos en la memoria no volatil (NVS en el ESP32): la reserva
+ * de numeros de secuencia, el ultimo ACK confirmado y el contador de arranques.
+ * Sobreviven a los reinicios y permiten que la numeracion no se repita nunca. */
 static int meta_save(flashlog_t *fl)
 {
     fl_meta_t m = { fl->reserved, fl->acked, fl->boot };
@@ -49,6 +56,10 @@ static int meta_save(flashlog_t *fl)
 }
 
 /* ------------------------------------------------------------------------- */
+/* Abre el log tras un arranque (o un corte de luz): valida los parametros de la
+ * particion, lee los metadatos, recorre todo el anillo para recuperar la cabeza
+ * (head) y cuenta los registros aun sin confirmar (pending). Los registros con
+ * CRC incorrecto se ignoran y se cuentan como corruptos. */
 int flashlog_init(flashlog_t *fl, const flash_hal_t *hal)
 {
     if (!fl || !hal || !hal->read || !hal->write || !hal->erase ||
@@ -121,6 +132,10 @@ int flashlog_init(flashlog_t *fl, const flash_hal_t *hal)
 }
 
 /* ------------------------------------------------------------------------- */
+/* Entrega el siguiente numero de secuencia. Los numeros se reservan por bloques
+ * (FL_SEQ_BLOCK): solo se escribe en NVS cuando se agota el bloque, no en cada
+ * registro, lo que reduce el desgaste. Si hay un reinicio se salta al final del
+ * bloque reservado, de modo que nunca se reutiliza un numero ya emitido. */
 uint32_t flashlog_alloc_seq(flashlog_t *fl)
 {
     if (fl->next_seq >= fl->reserved)
@@ -132,6 +147,8 @@ uint32_t flashlog_alloc_seq(flashlog_t *fl)
 }
 
 /* ------------------------------------------------------------------------- */
+/* Un sector esta "en blanco" si todos sus huecos estan vacios (0xFF). Solo se
+ * puede escribir sobre flash borrada, por eso se comprueba antes de reutilizarlo. */
 static bool sector_blank(flashlog_t *fl, uint32_t sector)
 {
     log_record_t r;
@@ -202,6 +219,9 @@ static int prepare_head(flashlog_t *fl)
     return FL_ERR_IO;
 }
 
+/* Anade un registro al final del anillo. Cada escritura se verifica leyendo de
+ * vuelta el hueco; si falla, ese hueco se da por malo y se reintenta en el
+ * siguiente (hasta 4 veces). Asi un fallo puntual de la flash no pierde datos. */
 int flashlog_append(flashlog_t *fl, const log_record_t *in)
 {
     log_record_t w = *in;
@@ -235,6 +255,9 @@ int flashlog_append(flashlog_t *fl, const log_record_t *in)
 }
 
 /* ------------------------------------------------------------------------- */
+/* Devuelve (sin consumirlo) el primer registro pendiente con seq mayor que
+ * after_seq. Sirve para vaciar la flash en orden: el motor de reenvio pide el
+ * siguiente registro y solo lo da por entregado cuando llega su ACK. */
 int flashlog_peek_after(flashlog_t *fl, uint32_t after_seq, log_record_t *out)
 {
     if (!fl->pending)
@@ -254,6 +277,9 @@ int flashlog_peek_after(flashlog_t *fl, uint32_t after_seq, log_record_t *out)
     return 0;
 }
 
+/* Marca como entregados (confirmados por el receptor) todos los registros hasta
+ * seq y avanza el cursor de lectura. El valor se persiste con flashlog_commit();
+ * tras un reinicio, solo se reenvia lo que sigue pendiente (checkpoint). */
 void flashlog_ack(flashlog_t *fl, uint32_t seq)
 {
     if (seq >= fl->next_seq)           /* nunca se confirma algo que no existe */
@@ -278,11 +304,14 @@ void flashlog_ack(flashlog_t *fl, uint32_t seq)
         fl->rd = fl->head;
 }
 
+/* Persiste en NVS el ultimo ACK y la reserva de secuencias (punto de control). */
 int flashlog_commit(flashlog_t *fl)
 {
     return meta_save(fl);
 }
 
+/* Devuelve y pone a cero cuantos registros se perdieron por flash llena desde la
+ * ultima consulta, para informar de ellos con un evento OVERFLOW. */
 uint32_t flashlog_take_dropped(flashlog_t *fl)
 {
     uint32_t d = fl->dropped_unreported;
@@ -290,6 +319,8 @@ uint32_t flashlog_take_dropped(flashlog_t *fl)
     return d;
 }
 
+/* Adelanta la numeracion hasta min_next como minimo. Se usa cuando el receptor
+ * declara en READY que ya tiene una secuencia mayor que la del dispositivo. */
 void flashlog_bump_seq(flashlog_t *fl, uint32_t min_next)
 {
     if (min_next > fl->next_seq)

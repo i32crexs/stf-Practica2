@@ -1,3 +1,14 @@
+/******************************************************************************
+* FILENAME : task_votador.c
+*
+* DESCRIPTION :
+*   Tarea VOTADOR: implementa el TMR (redundancia modular triple). Compara las tres
+*   lecturas, vota por mayoria bit a bit (solo sobre los bits de la mascara),
+*   diagnostica que sensor discrepa (salud OK / AVISO / CRITICO) y envia al monitor el valor votado
+*   junto con ese diagnostico. Enmascara el fallo de un sensor sin interrumpir el servicio.
+*
+* Sistemas Tolerantes a Fallos - Universidad de Cordoba
+******************************************************************************/
 // libc
 #include <stdio.h>
 #include <string.h>

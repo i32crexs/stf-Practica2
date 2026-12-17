@@ -45,6 +45,7 @@ public class Receiver {
     static String R = "\033[0m", DIM = "\033[2m", G = "\033[92m", Y = "\033[93m",
             RED = "\033[91m", CY = "\033[96m", B = "\033[94m", M = "\033[95m";
 
+    /** Escribe una linea de consola con la hora; 'c' es el color ANSI (vacio con --no-color). */
     static synchronized void say(String c, String msg) {
         String ts = new SimpleDateFormat("HH:mm:ss").format(new Date());
         if (color) System.out.println(DIM + "[" + ts + "]" + R + " " + c + msg + R);
@@ -53,12 +54,18 @@ public class Receiver {
     }
 
     // ---------------------------------------------------------------- modelo
+    /**
+     * Un evento recibido. 'wall' es su hora real estimada, 'recvWall' la hora a la que
+     * llego, 'delayS' la diferencia y 'recovered' vale 1 si salio de la flash del ESP32.
+     */
     static class Rec {
         String dev; long seq, boot, tsMs, type, src, value, aux; double wall, recvWall, delayS; int recovered;
+        /** Una linea del fichero CSV persistente (mismas columnas que CSV_HEADER). */
         String csv() {
             return seq + "," + boot + "," + tsMs + "," + type + "," + src + "," + value + "," + aux + ","
                     + String.format(Locale.ROOT, "%.3f,%.3f,%.2f", wall, recvWall, delayS) + "," + recovered;
         }
+        /** El mismo evento como objeto JSON para el panel web. */
         String json() {
             return String.format(Locale.ROOT,
                     "{\"dev\":\"%s\",\"seq\":%d,\"boot\":%d,\"ts_ms\":%d,\"type\":%d,\"src\":%d,\"value\":%d,\"aux\":%d,"
@@ -67,10 +74,16 @@ public class Receiver {
         }
     }
 
+    /** Estado de un dispositivo (ESP32): si esta conectado, desde donde y su ultima actividad. */
     static class Dev {
         boolean connected; String addr = ""; long boot; double lastSeen, hello; int sessions;
     }
 
+    /**
+     * Estado compartido del receptor: dispositivos, eventos recibidos (indexados por
+     * numero de secuencia, lo que permite deduplicar), contadores y los fallos
+     * inyectados desde el panel (cutUntil / muteUntil). Persiste en CSV.
+     */
     static class State {
         final Path dir;
         final Map<String, Dev> devices = new LinkedHashMap<>();
@@ -88,6 +101,7 @@ public class Receiver {
             }
         }
 
+        /** Recupera los eventos guardados en un CSV al arrancar, para no perder el historial. */
         void load(Path p) throws IOException {
             String name = p.getFileName().toString();
             String dev = name.substring(0, name.length() - 4);
@@ -110,11 +124,17 @@ public class Receiver {
         }
 
         synchronized Dev device(String id) { return devices.computeIfAbsent(id, k -> new Dev()); }
+        /** Ultima secuencia almacenada del dispositivo: es lo que se le declara en READY. */
         synchronized long lastSeq(String dev) {
             TreeMap<Long, Rec> m = records.get(dev);
             return (m == null || m.isEmpty()) ? 0 : m.lastKey();
         }
 
+        /**
+         * Almacena un evento LOG. Si su secuencia ya existe es un duplicado (reenvio tras
+         * un corte) y se descarta devolviendo null. En otro caso calcula su hora real
+         * con el desfase del arranque y lo marca como recuperado si llego con retraso.
+         */
         synchronized Rec add(String dev, long[] v, double now) throws IOException {
             long seq = v[0], boot = v[1], ts = v[2];
             TreeMap<Long, Rec> m = records.computeIfAbsent(dev, k -> new TreeMap<>());
@@ -139,10 +159,16 @@ public class Receiver {
             return r;
         }
 
+        /** Anota una conexion o desconexion para dibujar los periodos sin enlace en la grafica. */
         synchronized void linkEvent(String dev, String ev) {
             linkEvents.add(new String[]{String.format(Locale.ROOT, "%.3f", now()), dev, ev});
         }
 
+        /**
+         * Foto del estado en JSON para el panel (/api/state): dispositivos, ultimos 600
+         * eventos, huecos de numeracion (con su causa: "reinicio" o "perdida"),
+         * contadores y eventos de enlace.
+         */
         synchronized String snapshot() {
             double now = now();
             List<Rec> all = new ArrayList<>();
@@ -193,15 +219,18 @@ public class Receiver {
         }
     }
 
+    /** Hora actual en segundos (con decimales). */
     static double now() { return System.currentTimeMillis() / 1000.0; }
 
     // -------------------------------------------------------------- protocolo
+    /** CRC-32 del texto: el mismo algoritmo que usa el firmware (src/crc32.c). */
     static long crc(String s) {
         CRC32 c = new CRC32();
         c.update(s.getBytes(StandardCharsets.US_ASCII));
         return c.getValue();
     }
 
+    /** Construye una trama de respuesta: "payload*CRC32\n". */
     static byte[] frame(String payload) {
         return String.format("%s*%08X\n", payload, crc(payload)).getBytes(StandardCharsets.US_ASCII);
     }
@@ -219,6 +248,11 @@ public class Receiver {
     }
 
     // ------------------------------------------------------------------ TCP
+    /**
+     * Atiende una conexion del ESP32 (un hilo por conexion). Acumula los bytes hasta
+     * completar lineas y las procesa con onLine(). Aplica los fallos inyectados: en un
+     * "corte" cierra la conexion y en "silencio" lee pero no contesta (half-open).
+     */
     static void serve(Socket sock, State st) {
         String addr = sock.getRemoteSocketAddress().toString().replace("/", "");
         String dev = null;
@@ -261,6 +295,13 @@ public class Receiver {
         }
     }
 
+    /**
+     * Procesa una trama completa y devuelve el identificador del dispositivo.
+     *   HELLO -> registra la sesion, calcula el desfase de reloj y contesta READY.
+     *   LOG   -> almacena (o descarta si es duplicado) y contesta ACK en ambos casos.
+     *   PING  -> contesta PONG.
+     * Una trama LOG con CRC erroneo se contesta con NAK para que el ESP32 reenvie.
+     */
     static String onLine(State st, OutputStream out, String addr, String dev, String line) throws IOException {
         double now = now();
         String[] f = parse(line);
@@ -315,6 +356,7 @@ public class Receiver {
         return dev;
     }
 
+    /** Nombre del estado del enlace a partir de su codigo (0 OFFLINE, 1 SYNC, 2 ONLINE). */
     static String modeName(long m) { return (m >= 0 && m < MODE.length) ? MODE[(int) m] : String.valueOf(m); }
 
     // ----------------------------------------------------------------- HTTP
@@ -331,6 +373,11 @@ public class Receiver {
         return def;
     }
 
+    /**
+     * Servidor web del panel. Rutas: "/" (pagina), /api/state (estado en JSON),
+     * /api/cut?s=N (corta el enlace N s), /api/mute?s=N (silencia N s) y /api/heal
+     * (retira los fallos inyectados).
+     */
     static void startHttp(int port, State st, Path webDir) throws IOException {
         HttpServer http = HttpServer.create(new InetSocketAddress(port), 0);
         http.setExecutor(Executors.newFixedThreadPool(4));
@@ -359,6 +406,7 @@ public class Receiver {
     }
 
     // ----------------------------------------------------------------- main
+    /** Lee las opciones, arranca el panel web y acepta conexiones TCP del ESP32 para siempre. */
     public static void main(String[] args) throws Exception {
         int port = 5000, httpPort = 8080;
         Path here = Paths.get(System.getProperty("user.dir"));

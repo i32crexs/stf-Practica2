@@ -11,7 +11,7 @@ Todo lo necesario para regenerar la memoria de la práctica (`../Memoria Prácti
 | `render_console.ps1` | Convierte la salida de consola de un programa en una captura PNG |
 | `assets/` | Imágenes de la portada y tipografía Merriweather |
 
-Para regenerar la memoria (requiere Microsoft Word, escribe en `docs/`):
+Para regenerar la memoria (requiere Microsoft Word). Se escribe como `../Memoria Práctica 2 - STF (generada).docx` y `.pdf`, sin tocar la memoria entregada:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File docs\fuente\build_memoria.ps1

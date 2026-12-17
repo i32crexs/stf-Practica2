@@ -1,3 +1,14 @@
+/******************************************************************************
+* FILENAME : task_sensor.c
+*
+* DESCRIPTION :
+*   Tarea SENSOR (productor). Un temporizador periodico libera un semaforo y, en cada
+*   periodo, lee los tres termistores (o genera valores simulados) y envia las lecturas
+*   crudas del ADC (LSB) al votador por un ring buffer. Si el temporizador deja de
+*   funcionar, un watchdog por software reinicia el sistema (recuperacion de un fallo).
+*
+* Sistemas Tolerantes a Fallos - Universidad de Cordoba
+******************************************************************************/
 // libc 
 #include <time.h>
 #include <stdio.h>

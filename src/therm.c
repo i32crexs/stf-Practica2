@@ -1,3 +1,13 @@
+/******************************************************************************
+* FILENAME : therm.c
+*
+* DESCRIPTION :
+*   Driver de termistores NTC sobre el ADC1 del ESP32: configura el canal, alimenta
+*   el sensor solo durante la lectura (reduce el autocalentamiento), lee el valor
+*   crudo y lo convierte a temperatura con la ecuacion Beta del divisor de tension.
+*
+* Sistemas Tolerantes a Fallos - Universidad de Cordoba
+******************************************************************************/
 // libc 
 #include <time.h>
 #include <stdio.h>

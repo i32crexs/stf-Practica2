@@ -2,6 +2,10 @@
 
 Sistemas Tolerantes a Fallos · Grado en Ingeniería Informática · Universidad de Córdoba
 
+**Autores:** Francisco Jesús Gálvez Ruz ([Fran1102](https://github.com/Fran1102)) ·
+Sergio Cruz Exposito ([i32crexs](https://github.com/i32crexs)) ·
+Manuel Paniagua Toro ([MaDuck27](https://github.com/MaDuck27))
+
 > **Memoria de la práctica:** [PDF](docs/Memoria%20Pr%C3%A1ctica%202%20-%20STF.pdf) ·
 > [Word](docs/Memoria%20Pr%C3%A1ctica%202%20-%20STF.docx)
 
@@ -17,15 +21,62 @@ receptor, en orden y sin duplicados, sin interrumpir el muestreo.
 
 ## Contenido
 
-1. [Características](#características)
-2. [Arquitectura](#arquitectura)
-3. [Montaje del circuito](#montaje-del-circuito)
-4. [Uso](#uso)
-5. [Pruebas](#pruebas)
-6. [Resultados en la placa real](#resultados-en-la-placa-real)
-7. [Problemas frecuentes](#problemas-frecuentes)
-8. [Estructura del repositorio](#estructura-del-repositorio)
-9. [Protocolo](#protocolo)
+1. [Introducción y motivación](#introducción-y-motivación)
+2. [Documentación](#documentación)
+3. [Características](#características)
+4. [Arquitectura](#arquitectura)
+5. [Montaje del circuito](#montaje-del-circuito)
+6. [Uso](#uso)
+7. [Pruebas](#pruebas)
+8. [Resultados en la placa real](#resultados-en-la-placa-real)
+9. [Problemas frecuentes](#problemas-frecuentes)
+10. [Estructura del repositorio](#estructura-del-repositorio)
+11. [Protocolo](#protocolo)
+12. [Créditos](#créditos)
+
+## Introducción y motivación
+
+Un dispositivo embebido que mide una magnitud y la envía por red tiene dos puntos débiles: **los sensores**
+pueden dar valores erróneos y **la comunicación** puede cortarse (el router se apaga, el receptor se reinicia,
+se pierde la cobertura). Si el sistema sigue enviando «a ciegas» o descarta lo que no puede enviar, **se pierde
+información justo cuando más importa**, y nadie se entera de que faltan datos.
+
+Esta práctica construye un sistema que **tolera esos fallos en lugar de evitarlos**: el servicio continúa y, al
+recuperarse el enlace, el receptor acaba teniendo exactamente la misma información que si no hubiera pasado
+nada. Es una aplicación directa de las técnicas de la asignatura:
+
+| Fallo que se tolera | Técnica de tolerancia a fallos | Resultado |
+|---|---|---|
+| Un termistor mide mal | **Redundancia modular triple (TMR)**: tres sensores, voto mayoritario y diagnóstico | El valor es correcto y el sensor defectuoso queda identificado y registrado |
+| El enlace Wi-Fi o el receptor caen | **Redundancia temporal y recuperación**: *store and forward*, con el log guardado en la flash | El ESP32 sigue midiendo; al volver el enlace entrega todo lo acumulado, en orden |
+| El enlace queda «medio abierto» o una trama se daña | **Detección de errores**: temporizadores de ACK y de silencio, `PING`/`PONG`, CRC-32 por trama | El fallo se detecta en segundos; las tramas dañadas se reenvían |
+| Se reinicia el ESP32 o se corta la alimentación | **Recuperación con puntos de control**: log persistente con CRC por registro y último ACK en NVS | Solo se reenvía lo pendiente; un registro a medias se descarta sin afectar a los demás |
+| Reenvíos y reconexiones | **Idempotencia**: numeración global que nunca se repite y deduplicación en el receptor | Entrega «al menos una vez» con efecto de «exactamente una» |
+| Fallo grave del sistema | **Degradación controlada**: parada ordenada de las tareas y reinicio | El sistema vuelve a un estado conocido por sí solo |
+
+**¿Qué se ha construido?**
+
+- **Firmware del ESP32** (C, ESP-IDF y FreeRTOS): cinco tareas, una máquina de estados del enlace
+  (`INIT → OFFLINE ⇄ SYNC → ONLINE`), un log circular en flash y un motor de reenvío.
+- **Receptor en Java** con panel web que muestra el estado del enlace, la temperatura por hora real, los datos
+  recuperados de la flash y botones para **inyectar fallos** (cortar el enlace, silenciar al receptor).
+- **Banco de pruebas en el PC**: el mismo núcleo del firmware se compila con `gcc` y se prueba con una flash
+  simulada y fallos inyectados (corte de luz a mitad de escritura, bits alterados, ACK perdidos).
+
+El trabajo parte de la práctica 1 (TMR de temperatura con tres termistores) y le añade el registro de cambios
+y su entrega tolerante a fallos.
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [Memoria de la práctica](docs/Memoria%20Pr%C3%A1ctica%202%20-%20STF.pdf) | Diseño, justificación, pruebas y resultados completos (también en [Word](docs/Memoria%20Pr%C3%A1ctica%202%20-%20STF.docx)) |
+| [Documentación técnica](docs/DOCUMENTACION_TECNICA.md) | Módulos, tareas, **máquina de estados**, **modelo de datos**, formato del log en flash, protocolo y técnicas de tolerancia a fallos, con diagramas |
+| [Tutorial de uso](docs/TUTORIAL.md) | Manual paso a paso con capturas: montaje, puesta en marcha con placa real o con simulador y demostración de un fallo |
+| [Evidencias](docs/evidence) | Logs y capturas de los escenarios simulados (A: corte de enlace; B: corte de alimentación) |
+
+Los diagramas (arquitectura, estados, flash y secuencia del protocolo) están en [`docs/fuente/img`](docs/fuente/img)
+y sus fuentes en SVG en [`docs/fuente/diagrams`](docs/fuente/diagrams).
 
 ## Características
 
@@ -134,11 +185,12 @@ su flash en orden, sin duplicados ni huecos por pérdida (71 eventos recibidos, 
 | `partitions.csv`, `sdkconfig.esp32dev` | Tabla de particiones con `logstore` (256 KiB) y flash de 4 MB |
 | `tools/Receiver.java`, `tools/web/` | Receptor TCP y panel web |
 | `host/` | Pruebas unitarias, simulador del dispositivo y escenarios de demostración |
-| `docs/` | Memoria de la práctica (`.pdf` y `.docx`) |
+| `docs/` | Memoria de la práctica (`.pdf` y `.docx`), [documentación técnica](docs/DOCUMENTACION_TECNICA.md) y [tutorial](docs/TUTORIAL.md) |
 | `docs/evidence/` | Logs y capturas de los escenarios simulados (A y B) |
 | `docs/fuente/` | Fuentes de la memoria: texto, imágenes, diagramas, fuentes tipográficas y script de generación |
 
-La memoria se regenera con `powershell -ExecutionPolicy Bypass -File docs\fuente\build_memoria.ps1` (requiere Word).
+El script `docs\fuente\build_memoria.ps1` (requiere Word) genera una versión de la memoria a partir de esas
+fuentes, con el nombre `Memoria Práctica 2 - STF (generada)`, sin tocar la memoria entregada.
 
 ## Protocolo
 
@@ -146,7 +198,8 @@ La memoria se regenera con `powershell -ExecutionPolicy Bypass -File docs\fuente
 Tipos de evento: 1 `BOOT`, 2 `TEMP`, 3 `STATE`, 4 `OVERFLOW`, 5 `FALLO`. Descripción completa en
 `include/protocol.h` y en la memoria.
 
-## Autores y base
+## Créditos
 
 Francisco Jesús Gálvez Ruz ([Fran1102](https://github.com/Fran1102)), Sergio Cruz Exposito ([i32crexs](https://github.com/i32crexs)) y Manuel Paniagua Toro ([MaDuck27](https://github.com/MaDuck27)).
-`system.h` y `system.c`: Dr. Fernando León, Universidad de Córdoba (GPL v3).
+
+`system.h` y `system.c` (marco de tareas con máquina de estados) son del Dr. Fernando León, Universidad de Córdoba (GPL v3).

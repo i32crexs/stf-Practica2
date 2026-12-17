@@ -1,3 +1,12 @@
+/******************************************************************************
+* FILENAME : therm.h
+*
+* DESCRIPTION :
+*   Interfaz del driver de termistores NTC (therm.c) y constantes del divisor:
+*   resistencia serie 10 kOhm, termistor nominal 10 kOhm a 25 C y coeficiente Beta 3950.
+*
+* Sistemas Tolerantes a Fallos - Universidad de Cordoba
+******************************************************************************/
 #ifndef __THERM_H__
 #define __THERM_H__
 

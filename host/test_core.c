@@ -26,10 +26,12 @@ static int g_pass = 0, g_fail = 0;
         printf(__VA_ARGS__); printf("\n");                            \
     } while (0)
 
+/* Cada prueba imprime [ OK ] o [FAIL]; al final se muestra el total de comprobaciones. */
 #define SECTION(t) printf("\n== %s\n", t)
 
 #define SECTOR 4096u
 
+/* Crea un registro de prueba con la siguiente secuencia del log. */
 static log_record_t mk(flashlog_t *fl, uint8_t type, int16_t v)
 {
     log_record_t r;
@@ -69,6 +71,7 @@ static void test_crc_protocol(void)
 }
 
 /* ------------------------------------------------------------- flashlog */
+/* Escritura, lectura y confirmacion (ACK) de registros en el log circular. */
 static void test_flashlog_basic(void)
 {
     SECTION("flashlog: escritura, lectura y confirmacion");
@@ -91,6 +94,8 @@ static void test_flashlog_basic(void)
     hal_file_close(&h);
 }
 
+/* Recuperacion tras reinicio, corte de energia a mitad de escritura y bit alterado:
+ * los registros danados se descartan y los validos se conservan. */
 static void test_flashlog_recovery(void)
 {
     SECTION("flashlog: recuperacion tras reinicio y corte de luz");
@@ -137,6 +142,7 @@ static void test_flashlog_recovery(void)
     hal_file_close(&h);
 }
 
+/* El anillo da la vuelta: se sobrescribe lo mas antiguo y se cuentan los registros perdidos. */
 static void test_flashlog_wrap(void)
 {
     SECTION("flashlog: anillo lleno (drop-oldest) y contabilidad de perdidos");
@@ -177,6 +183,7 @@ typedef struct {
     uint32_t temp_events;
 } sim_t;
 
+/* Enlace simulado para probar el motor fwd: puede caerse, volver, perder ACK o corromper tramas. */
 static int s_send(void *c, const char *buf, size_t len)
 {
     sim_t *s = (sim_t *)c;
@@ -228,6 +235,7 @@ static void tick(fwd_t *f, sim_t *s, uint32_t ms)
     fwd_poll(f);
 }
 
+/* Comprueba que el receptor simulado ha recibido las secuencias en orden estricto. */
 static int in_order(sim_t *s)
 {
     for (int i = 1; i < s->ngot; i++) if (s->got[i] <= s->got[i - 1]) return 0;
@@ -240,6 +248,8 @@ static void connect_link(fwd_t *f, sim_t *s)
     fwd_link_up(f, s->last_seq);
 }
 
+/* Motor store&forward: caida y recuperacion del enlace (ONLINE -> OFFLINE -> SYNC -> ONLINE),
+ * deteccion de silencio (sin ACK) y reenvio por trama corrupta (NAK). */
 static void test_fwd(void)
 {
     SECTION("fwd (store & forward): caida y recuperacion del enlace");
@@ -300,6 +310,8 @@ static void test_fwd(void)
     hal_file_close(&h);
 }
 
+/* Reinicio del dispositivo con datos pendientes en la flash: se recuperan y se entregan en orden;
+ * si el receptor ya tenia algunos (ACK perdido), los descarta como duplicados. */
 static void test_fwd_reboot(void)
 {
     SECTION("fwd: reinicio del ESP32 durante la desconexion");
@@ -355,6 +367,7 @@ static void test_fwd_reboot(void)
 #include <math.h>
 #include "sensor_model.h"
 
+/* Detector de cambios, temperatura simulada y mediana de tres (votador). */
 static void test_sensor_model(void)
 {
     SECTION("sensor_model: simulacion del TMR y detector de cambios");

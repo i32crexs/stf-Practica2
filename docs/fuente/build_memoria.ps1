@@ -6,7 +6,7 @@
 # Por defecto escribe la memoria final (docx + pdf) en la carpeta docs\.
 param(
     [string]$Content = "$PSScriptRoot\memoria_contenido.md",
-    [string]$OutBase = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\Memoria Pr$([char]0xE1)ctica 2 - STF")),
+    [string]$OutBase = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\Memoria Pr$([char]0xE1)ctica 2 - STF (generada)")),
     [switch]$InlineCover      # portada con imagenes en linea (para importar en Google Docs)
 )
 $ErrorActionPreference = 'Stop'

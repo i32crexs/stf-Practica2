@@ -4,7 +4,7 @@
 * DESCRIPTION :
 *   Simulador del ESP32 para el PC. Compila EXACTAMENTE el mismo nucleo que el
 *   firmware (flashlog.c, fwd.c, protocol.c, sensor_model.c, crc32.c) y lo
-*   conecta por TCP real con tools/receiver.py, usando un fichero como flash
+*   conecta por TCP real con tools/Receiver.java, usando un fichero como flash
 *   (host/hal_file.c). Reproduce el flujo de las tareas SENSOR y COMMS y el
 *   formato de log del monitor, de modo que permite:
 *       - probar el protocolo extremo a extremo sin hardware,
@@ -68,6 +68,7 @@
 #define BACKOFF_MIN 1000u
 #define BACKOFF_MAX 8000u
 
+/* Reloj del dispositivo simulado: milisegundos desde el arranque, como en el ESP32. */
 static uint64_t t_boot;
 static uint32_t uptime_ms(void) { return (uint32_t)(ms_now() - t_boot); }
 
@@ -123,6 +124,7 @@ static int link_connect_poll(link_t *l)
     return 1;
 }
 
+/* Envia por el socket TCP (no bloqueante); devuelve <0 si el enlace se ha caido. */
 static int link_send(void *ctx, const char *buf, size_t len)
 {
     link_t *l = (link_t *)ctx;
@@ -171,6 +173,8 @@ typedef struct {
     const char *host; int port;
 } comms_t;
 
+/* Funciones de entrada/salida que se le pasan al motor fwd (fwd_io_t): enviar, recibir
+ * una linea, leer el reloj, dormir y avisar de los cambios de modo. */
 static uint32_t cb_now(void *c) { (void)c; return uptime_ms(); }
 static void cb_sleep(void *c, uint32_t ms) { (void)c; sleep_ms_host(ms < 1 ? 1 : ms); }
 static int comms_send(void *c, const char *b, size_t l) { return link_send(&((comms_t *)c)->lnk, b, l); }
@@ -182,6 +186,8 @@ static void cb_mode(void *c, fwd_mode_t from, fwd_mode_t to)
          fwd_mode_name(from), fwd_mode_name(to), (unsigned long)flashlog_pending(cm->fl));
 }
 
+/* Fallo de red: cierra el socket y programa el siguiente intento con espera
+ * exponencial (1 -> 8 s), igual que task_comms.c en el ESP32. */
 static void net_fail(comms_t *cm, const char *why)
 {
     link_close(&cm->lnk);
@@ -191,6 +197,8 @@ static void net_fail(comms_t *cm, const char *why)
     cm->backoff = cm->backoff * 2 > BACKOFF_MAX ? BACKOFF_MAX : cm->backoff * 2;
 }
 
+/* Maquina de estados de la conexion: IDLE -> CONNECTING -> HANDSHAKE (HELLO enviado, espera
+ * READY) -> UP. Al recibir READY se avisa a fwd_link_up() y empieza la fase SYNC. */
 static void net_step(comms_t *cm)
 {
     uint32_t now = uptime_ms(); fwd_t *f = cm->fwd;
