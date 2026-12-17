@@ -148,5 +148,5 @@ Tipos de evento: 1 `BOOT`, 2 `TEMP`, 3 `STATE`, 4 `OVERFLOW`, 5 `FALLO`. Descrip
 
 ## Autores y base
 
-Francisco Jesús Gálvez Ruz, Sergio Cruz Exposito ([i32crexs](https://github.com/i32crexs)) y Manuel Paniagua Toro.
+Francisco Jesús Gálvez Ruz ([Fran1102](https://github.com/Fran1102)), Sergio Cruz Exposito ([i32crexs](https://github.com/i32crexs)) y Manuel Paniagua Toro ([MaDuck27](https://github.com/MaDuck27)).
 `system.h` y `system.c`: Dr. Fernando León, Universidad de Córdoba (GPL v3).
