@@ -15,9 +15,10 @@ resultados, consulta la memoria.
 5. [Modelo de datos](#5-modelo-de-datos)
 6. [Log circular en flash](#6-log-circular-en-flash)
 7. [Protocolo de comunicación](#7-protocolo-de-comunicación)
-8. [Técnicas de tolerancia a fallos](#8-técnicas-de-tolerancia-a-fallos)
-9. [Configuración](#9-configuración)
-10. [Verificación](#10-verificación)
+8. [APIs](#8-apis)
+9. [Técnicas de tolerancia a fallos](#9-técnicas-de-tolerancia-a-fallos)
+10. [Configuración](#10-configuración)
+11. [Verificación](#11-verificación)
 
 ## 1. Visión general
 
@@ -201,7 +202,61 @@ receptor **deduplica por número de secuencia** y responde siempre ACK. El efect
 con el `HELLO` y estima `hora = (hora_de_llegada_del_HELLO − uptime) + ts_ms`, de modo que un evento recuperado
 de la flash aparece con su hora original, no con la de llegada.
 
-## 8. Técnicas de tolerancia a fallos
+## 8. APIs
+
+### 8.1 APIs de los módulos en C
+
+Las funciones públicas están declaradas y documentadas en los ficheros de `include/`.
+
+**Log en flash** (`flashlog.h`)
+
+| Función | Qué hace |
+|---|---|
+| `flashlog_init(fl, hal)` | Abre el log: escanea el anillo, descarta registros corruptos y recupera cabeza, cursor, secuencia y pendientes |
+| `flashlog_alloc_seq(fl)` | Entrega el siguiente número de secuencia (reservado por bloques en NVS) |
+| `flashlog_append(fl, rec)` | Añade un registro calculando su CRC y verificando la escritura |
+| `flashlog_peek_after(fl, seq, out)` | Devuelve, sin consumirlo, el primer registro pendiente con secuencia mayor que `seq` |
+| `flashlog_ack(fl, seq)` | Confirma todos los registros hasta `seq` (ACK acumulativo) |
+| `flashlog_commit(fl)` | Guarda en NVS el último ACK y la reserva de secuencias |
+| `flashlog_bump_seq(fl, min)` | Adelanta la numeración si el receptor va por delante |
+| `flashlog_take_dropped(fl)` | Devuelve y pone a cero los registros perdidos por sobrescritura |
+
+La capa de hardware se inyecta con `flash_hal_t` (`read`, `write`, `erase`, `meta_load`, `meta_store`): en el
+ESP32 la implementa `flash_hal_esp_open()` y en el PC `hal_file_make()`.
+
+**Motor *store and forward*** (`fwd.h`)
+
+| Función | Qué hace |
+|---|---|
+| `fwd_init(f, log, io)` | Prepara el motor con el log y las funciones de entrada y salida (`fwd_io_t`: enviar, recibir línea, reloj, dormir, aviso de cambio de modo) |
+| `fwd_push(f, tipo, src, valor, aux)` | Genera un evento con la marca de tiempo actual y lo encamina según el modo |
+| `fwd_push_ts(f, ts, ...)` | Igual, con marca de tiempo propia |
+| `fwd_link_up(f, ultima_seq_receptor)` | El enlace y el handshake están listos: pasa a `SYNC` u `ONLINE` |
+| `fwd_link_down(f)` | El enlace ha caído: vuelca la ventana a la flash y pasa a `OFFLINE` |
+| `fwd_poll(f)` | Debe llamarse cada 20–50 ms: procesa ACK, NAK y PONG, vigila los tiempos y vacía la flash en `SYNC` |
+
+**Protocolo** (`protocol.h`): `proto_encode_log()`, `proto_encode_hello()`, `proto_encode_u32()` (ACK, NAK,
+PING, PONG, READY) y `proto_parse()`, que valida el CRC y devuelve 0, −1 (formato) o −2 (CRC).
+
+**Otros:** `crc32_calc()`; `chg_update()`, `sim_temp_centi()`, `sim_lsb_from_centi()` y `median3_u16()`
+(`sensor_model.h`); `link_*` para el socket TCP no bloqueante (`link.h`); `wifi_up()`, `wifi_stations()` y
+`wifi_rssi()` (`wifi.h`); `therm_config()`, `therm_read_t()`, `therm_read_lsb()` (`therm.h`).
+
+### 8.2 API HTTP del receptor
+
+El receptor (`tools/Receiver.java`) sirve el panel y una pequeña API en el puerto 8080:
+
+| Ruta | Respuesta |
+|---|---|
+| `GET /` | Página del panel (`tools/web/index.html`) |
+| `GET /api/state` | Estado completo en JSON: dispositivos, últimos 600 eventos, huecos de numeración, contadores y eventos de enlace |
+| `GET /api/cut?s=N` | Corta el enlace durante `N` segundos (por defecto 20): cierra la conexión y rechaza reconexiones |
+| `GET /api/mute?s=N` | El receptor deja de contestar `N` segundos (por defecto 15), enlace semiabierto |
+| `GET /api/heal` | Retira los fallos inyectados |
+
+Ejemplo: `curl "http://localhost:8080/api/cut?s=25"`.
+
+## 9. Técnicas de tolerancia a fallos
 
 | Fallo | Técnica | Dónde |
 |---|---|---|
@@ -217,7 +272,7 @@ de la flash aparece con su hora original, no con la de llegada.
 | Fallo grave del sistema | Parada controlada de las tareas y reinicio | `main.c`, `system.c` |
 | Tarea sensora bloqueada | Temporizador de vigilancia por software que reinicia | `task_sensor.c` |
 
-## 9. Configuración
+## 10. Configuración
 
 Todo lo configurable está en `include/config.h` y en `platformio.ini`.
 
@@ -231,7 +286,7 @@ Todo lo configurable está en `include/config.h` y en `platformio.ini`.
 Pines de los termistores (todos de lectura en el ADC1, porque el ADC2 lo usa el Wi-Fi): sensor 1 `GPIO35`
 con alimentación `GPIO15`, sensor 2 `GPIO34` con `GPIO14` y sensor 3 `GPIO32` con `GPIO19`.
 
-## 10. Verificación
+## 11. Verificación
 
 | Nivel | Qué se comprueba | Cómo |
 |---|---|---|

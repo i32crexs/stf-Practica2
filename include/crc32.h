@@ -2,8 +2,8 @@
 * FILENAME : crc32.h
 *
 * DESCRIPTION : CRC-32 (IEEE 802.3, polinomio 0xEDB88320). Es el mismo CRC que
-*               calcula zlib.crc32() en Python, por lo que ESP32 y receptor
-*               pueden verificarse mutuamente.
+*               calcula zlib.crc32() y java.util.zip.CRC32 (el receptor), por lo que
+*               ESP32 y receptor pueden verificarse mutuamente.
 *               Modulo portable: no depende de ESP-IDF (se prueba en el PC).
 ******************************************************************************/
 #ifndef __CRC32_H__

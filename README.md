@@ -71,7 +71,7 @@ y su entrega tolerante a fallos.
 | Documento | Contenido |
 |---|---|
 | [Memoria de la práctica](docs/Memoria%20Pr%C3%A1ctica%202%20-%20STF.pdf) | Diseño, justificación, pruebas y resultados completos (también en [Word](docs/Memoria%20Pr%C3%A1ctica%202%20-%20STF.docx)) |
-| [Documentación técnica](docs/DOCUMENTACION_TECNICA.md) | Módulos, tareas, **máquina de estados**, **modelo de datos**, formato del log en flash, protocolo y técnicas de tolerancia a fallos, con diagramas |
+| [Documentación técnica](docs/DOCUMENTACION_TECNICA.md) | Módulos, tareas, **máquina de estados**, **modelo de datos**, formato del log en flash, protocolo, **APIs** y técnicas de tolerancia a fallos, con diagramas |
 | [Tutorial de uso](docs/TUTORIAL.md) | Manual paso a paso con capturas: montaje, puesta en marcha con placa real o con simulador y demostración de un fallo |
 | [Evidencias](docs/evidence) | Logs y capturas de los escenarios simulados (A: corte de enlace; B: corte de alimentación) |
 
